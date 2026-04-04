@@ -1,0 +1,398 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:2:1-34:12
+INJECTED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:2:1-34:12
+INJECTED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:2:1-34:12
+INJECTED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:2:1-34:12
+MERGED from [io.insert-koin:koin-android:4.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/5dde5cf5936d2191f21735c6b65b9eff/transformed/koin-android-4.0.0/AndroidManifest.xml:2:1-9:12
+MERGED from [androidx.biometric:biometric:1.2.0-alpha05] /Users/bytedance/.gradle/caches/8.12/transforms/d482e7f73387a105555375c56927e961/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:17:1-27:12
+MERGED from [androidx.appcompat:appcompat-resources:1.7.0] /Users/bytedance/.gradle/caches/8.12/transforms/b8757ded5243127b81792a097270ef97/transformed/appcompat-resources-1.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.appcompat:appcompat:1.7.0] /Users/bytedance/.gradle/caches/8.12/transforms/739463c977992e109b75ca0a375aadbd/transformed/appcompat-1.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.fragment:fragment:1.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/9d76bcbd4096f8b4fc94d2bcf74a188d/transformed/fragment-1.8.5/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.fragment:fragment-ktx:1.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/cb6ac310d4d1eae6e234874bef6569b7/transformed/fragment-ktx-1.8.5/AndroidManifest.xml:2:1-7:12
+MERGED from [org.jetbrains.compose.components:components-resources-android:1.7.3] /Users/bytedance/.gradle/caches/8.12/transforms/c947b7bbc0197f30dbdc8d0baec4d64b/transformed/library-release/AndroidManifest.xml:2:1-16:12
+MERGED from [androidx.compose.material3:material3-android:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/0699086b72cce500d8e4413334f2f24e/transformed/material3-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.animation:animation-core-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/df737f9850aa9d65829fe23cd4b7d852/transformed/animation-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material:material-ripple-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/236fa7a64b4bfbd0047f76a887addbbc/transformed/material-ripple-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.animation:animation-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/f93d08f160fb505d7a5504ae2e633204/transformed/animation-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/575946ce7427060a49324456718e79ed/transformed/foundation-layout-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.foundation:foundation-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/68f0eac610ef4f11ec990708cca48dba/transformed/foundation-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-unit-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/31667d114dc3a54c1f4fcb82fac996a0/transformed/ui-unit-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-geometry-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/41793d6393e2a229c92aaf686b1ad20b/transformed/ui-geometry-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-graphics-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/a12e43941600ed3d3f04596e63320a3d/transformed/ui-graphics-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-util-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/f7ffbcfe2f47ddb0d9b241b1a9eff96e/transformed/ui-util-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-text-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/10500dd54caea8a6bea5f7367e4ff6b3/transformed/ui-text-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/f637fbf4d2904fd571aaeb887e54c3c8/transformed/ui-tooling-preview-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/bde2d1584b8f0873c58453a93810bac6/transformed/material-icons-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/c03945696508936e60f19e14bee4fce8/transformed/ui-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.activity:activity-ktx:1.9.3] /Users/bytedance/.gradle/caches/8.12/transforms/afe808ea530d975517177d940b3ee451/transformed/activity-ktx-1.9.3/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.activity:activity-compose:1.9.3] /Users/bytedance/.gradle/caches/8.12/transforms/f7399c7bbc3d5a97289ca595e739cb82/transformed/activity-compose-1.9.3/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.activity:activity:1.9.3] /Users/bytedance/.gradle/caches/8.12/transforms/e64dbf7881b7b7efd5885719183156a0/transformed/activity-1.9.3/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.emoji2:emoji2-views-helper:1.3.0] /Users/bytedance/.gradle/caches/8.12/transforms/0972a820b68fd7f01630a2c253513028/transformed/emoji2-views-helper-1.3.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/bytedance/.gradle/caches/8.12/transforms/008fc967a2f459384f8dd81fb695bf9d/transformed/emoji2-1.3.0/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.loader:loader:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/00e3406e40701083a3822c4004d051ea/transformed/loader-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /Users/bytedance/.gradle/caches/8.12/transforms/b7f655cdd6287d8dfbb3218e5624255d/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.savedstate:savedstate:1.2.1] /Users/bytedance/.gradle/caches/8.12/transforms/5a3fe05b87edbfa1912b4cfcd5ec7fe9/transformed/savedstate-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/bb86fa96e3fb00bc27a96b81cb671e40/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/eb252fb83c8869cf1064c6781feb8f3c/transformed/lifecycle-runtime-ktx-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/492106abd7c929e225f0904459257d4e/transformed/lifecycle-livedata-2.8.5/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.drawerlayout:drawerlayout:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/40a50d13d1a7f506b408d2a69639ba2d/transformed/drawerlayout-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.viewpager:viewpager:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/98a610097c2271db138d8771f1d9d49f/transformed/viewpager-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /Users/bytedance/.gradle/caches/8.12/transforms/c80b6237c146bb6c1d567c4b4b11f8b6/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /Users/bytedance/.gradle/caches/8.12/transforms/09cad4fa40e49f8d8869054e0229ff71/transformed/vectordrawable-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.customview:customview:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/516632a4314bf466ca2ddc12c0fc8a2f/transformed/customview-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.autofill:autofill:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/686b8bc40367b19af9b5643c90fea28d/transformed/autofill-1.0.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/85215eb4b0d4cbd871419883e343a96b/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:17:1-23:12
+MERGED from [org.jetbrains.androidx.core:core-bundle-android-debug:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/7adf58bc0e2b15f2dae2c835f98b56fc/transformed/core-bundle-debug/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.core:core-ktx:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/d96933e71697f2523c274effcd10375b/transformed/core-ktx-1.13.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.graphics:graphics-path:1.0.1] /Users/bytedance/.gradle/caches/8.12/transforms/af57dba2756ffad2449fde0e62e87183/transformed/graphics-path-1.0.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.core:core:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/515fdcd5ffbeadf15996ad100b84723e/transformed/core-1.13.1/AndroidManifest.xml:17:1-30:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/0b0577c28c907697cf2c3dc924fa1f60/transformed/lifecycle-runtime-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/f7995aa604d94002b225a9eb10cbea86/transformed/lifecycle-viewmodel-2.8.5/AndroidManifest.xml:2:1-5:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/df573270904fade19446142d7f450cf5/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/7740dd7268933531e17ef321587d16e7/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/b17637220be65413fad8ff468b5f43fe/transformed/lifecycle-viewmodel-savedstate-2.8.5/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/d5870223a3f5fe591836435f8cb2a7af/transformed/lifecycle-livedata-core-ktx-2.8.5/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/f7046c74c3420f4be7e8bf34cbf190c0/transformed/lifecycle-livedata-core-2.8.5/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/07e26ec43dad7d169be6ad12af21fc18/transformed/lifecycle-viewmodel-ktx-2.8.5/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/314c43addf52c11a6d91c2960f1ff8a1/transformed/runtime-saveable-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.runtime:runtime-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/bfded6b520e65c39467f1170e9b1c093/transformed/runtime-release/AndroidManifest.xml:2:1-7:12
+MERGED from [app.cash.sqldelight:android-driver:2.0.2] /Users/bytedance/.gradle/caches/8.12/transforms/91781eeb27165e53e66d67d60c775b3d/transformed/android-driver-2.0.2-debug/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.sqlite:sqlite:2.4.0] /Users/bytedance/.gradle/caches/8.12/transforms/5e28f1791caf9c91ae17c02fd4feb603/transformed/sqlite-2.4.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.sqlite:sqlite-framework:2.4.0] /Users/bytedance/.gradle/caches/8.12/transforms/9020c050e5cb3171269bcb75178702e2/transformed/sqlite-framework-2.4.0/AndroidManifest.xml:17:1-22:12
+MERGED from [io.github.aakira:napier-android-debug:2.7.1] /Users/bytedance/.gradle/caches/8.12/transforms/744a151a6815ea8fcdd7c40b52ac543a/transformed/napier-debug/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /Users/bytedance/.gradle/caches/8.12/transforms/30c388e5c93b86c7d5927a8b0a1b1980/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /Users/bytedance/.gradle/caches/8.12/transforms/95edd76b49523dce63c4182864ff3613/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:17:1-27:12
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/e75b455bdc90674815dcc1a7e21662d3/transformed/cursoradapter-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:17:1-55:12
+MERGED from [androidx.startup:startup-runtime:1.1.1] /Users/bytedance/.gradle/caches/8.12/transforms/47d646a6a615e378f3dab3b4e0348163/transformed/startup-runtime-1.1.1/AndroidManifest.xml:17:1-33:12
+MERGED from [androidx.tracing:tracing:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/e10227593ab7a48dd722bf05344c82c3/transformed/tracing-1.0.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /Users/bytedance/.gradle/caches/8.12/transforms/8bda40a7d403b91b8ef99abe56abe48a/transformed/core-runtime-2.2.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.interpolator:interpolator:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/08f411fe0fab4b06be9146661b7a4101/transformed/interpolator-1.0.0/AndroidManifest.xml:17:1-22:12
+	package
+		INJECTED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml
+	android:versionName
+		INJECTED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml
+	android:versionCode
+		INJECTED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml
+	xmlns:android
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:2:11-69
+uses-permission#android.permission.USE_BIOMETRIC
+ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:4:5-72
+MERGED from [androidx.biometric:biometric:1.2.0-alpha05] /Users/bytedance/.gradle/caches/8.12/transforms/d482e7f73387a105555375c56927e961/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:22:5-72
+MERGED from [androidx.biometric:biometric:1.2.0-alpha05] /Users/bytedance/.gradle/caches/8.12/transforms/d482e7f73387a105555375c56927e961/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:22:5-72
+	android:name
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:4:22-69
+uses-permission#android.permission.WRITE_EXTERNAL_STORAGE
+ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:5:5-81
+	android:name
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:5:22-78
+uses-permission#android.permission.READ_EXTERNAL_STORAGE
+ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:6:5-80
+	android:name
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:6:22-77
+application
+ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:8:5-32:19
+INJECTED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:8:5-32:19
+MERGED from [io.insert-koin:koin-android:4.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/5dde5cf5936d2191f21735c6b65b9eff/transformed/koin-android-4.0.0/AndroidManifest.xml:7:5-20
+MERGED from [io.insert-koin:koin-android:4.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/5dde5cf5936d2191f21735c6b65b9eff/transformed/koin-android-4.0.0/AndroidManifest.xml:7:5-20
+MERGED from [org.jetbrains.compose.components:components-resources-android:1.7.3] /Users/bytedance/.gradle/caches/8.12/transforms/c947b7bbc0197f30dbdc8d0baec4d64b/transformed/library-release/AndroidManifest.xml:7:5-14:19
+MERGED from [org.jetbrains.compose.components:components-resources-android:1.7.3] /Users/bytedance/.gradle/caches/8.12/transforms/c947b7bbc0197f30dbdc8d0baec4d64b/transformed/library-release/AndroidManifest.xml:7:5-14:19
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/bytedance/.gradle/caches/8.12/transforms/008fc967a2f459384f8dd81fb695bf9d/transformed/emoji2-1.3.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/bytedance/.gradle/caches/8.12/transforms/008fc967a2f459384f8dd81fb695bf9d/transformed/emoji2-1.3.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.core:core:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/515fdcd5ffbeadf15996ad100b84723e/transformed/core-1.13.1/AndroidManifest.xml:28:5-89
+MERGED from [androidx.core:core:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/515fdcd5ffbeadf15996ad100b84723e/transformed/core-1.13.1/AndroidManifest.xml:28:5-89
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/7740dd7268933531e17ef321587d16e7/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/7740dd7268933531e17ef321587d16e7/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /Users/bytedance/.gradle/caches/8.12/transforms/95edd76b49523dce63c4182864ff3613/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /Users/bytedance/.gradle/caches/8.12/transforms/95edd76b49523dce63c4182864ff3613/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] /Users/bytedance/.gradle/caches/8.12/transforms/47d646a6a615e378f3dab3b4e0348163/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] /Users/bytedance/.gradle/caches/8.12/transforms/47d646a6a615e378f3dab3b4e0348163/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
+	android:extractNativeLibs
+		INJECTED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml
+	android:appComponentFactory
+		ADDED from [androidx.core:core:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/515fdcd5ffbeadf15996ad100b84723e/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
+	android:supportsRtl
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:14:9-35
+	android:label
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:13:9-41
+	android:windowSoftInputMode
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:16:9-51
+	android:fullBackupContent
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:10:9-42
+	android:icon
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:12:9-43
+	android:allowBackup
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:9:9-36
+	android:theme
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:15:9-68
+	android:dataExtractionRules
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:11:9-65
+activity#com.passwordmanager.MainActivity
+ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:18:9-26:20
+	android:windowSoftInputMode
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:21:13-55
+	android:exported
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:20:13-36
+	android:name
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:19:13-41
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:22:13-25:29
+action#android.intent.action.MAIN
+ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:23:17-69
+	android:name
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:23:25-66
+category#android.intent.category.LAUNCHER
+ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:24:17-77
+	android:name
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:24:27-74
+meta-data#android.max_aspect
+ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:28:9-30:35
+	android:value
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:30:13-32
+	android:name
+		ADDED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml:29:13-46
+uses-sdk
+INJECTED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml
+INJECTED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml
+MERGED from [io.insert-koin:koin-android:4.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/5dde5cf5936d2191f21735c6b65b9eff/transformed/koin-android-4.0.0/AndroidManifest.xml:5:5-44
+MERGED from [io.insert-koin:koin-android:4.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/5dde5cf5936d2191f21735c6b65b9eff/transformed/koin-android-4.0.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.biometric:biometric:1.2.0-alpha05] /Users/bytedance/.gradle/caches/8.12/transforms/d482e7f73387a105555375c56927e961/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:20:5-44
+MERGED from [androidx.biometric:biometric:1.2.0-alpha05] /Users/bytedance/.gradle/caches/8.12/transforms/d482e7f73387a105555375c56927e961/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:20:5-44
+MERGED from [androidx.appcompat:appcompat-resources:1.7.0] /Users/bytedance/.gradle/caches/8.12/transforms/b8757ded5243127b81792a097270ef97/transformed/appcompat-resources-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat-resources:1.7.0] /Users/bytedance/.gradle/caches/8.12/transforms/b8757ded5243127b81792a097270ef97/transformed/appcompat-resources-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat:1.7.0] /Users/bytedance/.gradle/caches/8.12/transforms/739463c977992e109b75ca0a375aadbd/transformed/appcompat-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat:1.7.0] /Users/bytedance/.gradle/caches/8.12/transforms/739463c977992e109b75ca0a375aadbd/transformed/appcompat-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.fragment:fragment:1.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/9d76bcbd4096f8b4fc94d2bcf74a188d/transformed/fragment-1.8.5/AndroidManifest.xml:5:5-44
+MERGED from [androidx.fragment:fragment:1.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/9d76bcbd4096f8b4fc94d2bcf74a188d/transformed/fragment-1.8.5/AndroidManifest.xml:5:5-44
+MERGED from [androidx.fragment:fragment-ktx:1.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/cb6ac310d4d1eae6e234874bef6569b7/transformed/fragment-ktx-1.8.5/AndroidManifest.xml:5:5-44
+MERGED from [androidx.fragment:fragment-ktx:1.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/cb6ac310d4d1eae6e234874bef6569b7/transformed/fragment-ktx-1.8.5/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.components:components-resources-android:1.7.3] /Users/bytedance/.gradle/caches/8.12/transforms/c947b7bbc0197f30dbdc8d0baec4d64b/transformed/library-release/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.components:components-resources-android:1.7.3] /Users/bytedance/.gradle/caches/8.12/transforms/c947b7bbc0197f30dbdc8d0baec4d64b/transformed/library-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material3:material3-android:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/0699086b72cce500d8e4413334f2f24e/transformed/material3-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.material3:material3-android:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/0699086b72cce500d8e4413334f2f24e/transformed/material3-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.animation:animation-core-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/df737f9850aa9d65829fe23cd4b7d852/transformed/animation-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-core-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/df737f9850aa9d65829fe23cd4b7d852/transformed/animation-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-ripple-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/236fa7a64b4bfbd0047f76a887addbbc/transformed/material-ripple-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-ripple-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/236fa7a64b4bfbd0047f76a887addbbc/transformed/material-ripple-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/f93d08f160fb505d7a5504ae2e633204/transformed/animation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/f93d08f160fb505d7a5504ae2e633204/transformed/animation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/575946ce7427060a49324456718e79ed/transformed/foundation-layout-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/575946ce7427060a49324456718e79ed/transformed/foundation-layout-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/68f0eac610ef4f11ec990708cca48dba/transformed/foundation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/68f0eac610ef4f11ec990708cca48dba/transformed/foundation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-unit-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/31667d114dc3a54c1f4fcb82fac996a0/transformed/ui-unit-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-unit-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/31667d114dc3a54c1f4fcb82fac996a0/transformed/ui-unit-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-geometry-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/41793d6393e2a229c92aaf686b1ad20b/transformed/ui-geometry-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-geometry-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/41793d6393e2a229c92aaf686b1ad20b/transformed/ui-geometry-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-graphics-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/a12e43941600ed3d3f04596e63320a3d/transformed/ui-graphics-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-graphics-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/a12e43941600ed3d3f04596e63320a3d/transformed/ui-graphics-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-util-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/f7ffbcfe2f47ddb0d9b241b1a9eff96e/transformed/ui-util-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-util-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/f7ffbcfe2f47ddb0d9b241b1a9eff96e/transformed/ui-util-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-text-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/10500dd54caea8a6bea5f7367e4ff6b3/transformed/ui-text-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-text-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/10500dd54caea8a6bea5f7367e4ff6b3/transformed/ui-text-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/f637fbf4d2904fd571aaeb887e54c3c8/transformed/ui-tooling-preview-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/f637fbf4d2904fd571aaeb887e54c3c8/transformed/ui-tooling-preview-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/bde2d1584b8f0873c58453a93810bac6/transformed/material-icons-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/bde2d1584b8f0873c58453a93810bac6/transformed/material-icons-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/c03945696508936e60f19e14bee4fce8/transformed/ui-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/c03945696508936e60f19e14bee4fce8/transformed/ui-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-ktx:1.9.3] /Users/bytedance/.gradle/caches/8.12/transforms/afe808ea530d975517177d940b3ee451/transformed/activity-ktx-1.9.3/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-ktx:1.9.3] /Users/bytedance/.gradle/caches/8.12/transforms/afe808ea530d975517177d940b3ee451/transformed/activity-ktx-1.9.3/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-compose:1.9.3] /Users/bytedance/.gradle/caches/8.12/transforms/f7399c7bbc3d5a97289ca595e739cb82/transformed/activity-compose-1.9.3/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-compose:1.9.3] /Users/bytedance/.gradle/caches/8.12/transforms/f7399c7bbc3d5a97289ca595e739cb82/transformed/activity-compose-1.9.3/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity:1.9.3] /Users/bytedance/.gradle/caches/8.12/transforms/e64dbf7881b7b7efd5885719183156a0/transformed/activity-1.9.3/AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity:1.9.3] /Users/bytedance/.gradle/caches/8.12/transforms/e64dbf7881b7b7efd5885719183156a0/transformed/activity-1.9.3/AndroidManifest.xml:20:5-44
+MERGED from [androidx.emoji2:emoji2-views-helper:1.3.0] /Users/bytedance/.gradle/caches/8.12/transforms/0972a820b68fd7f01630a2c253513028/transformed/emoji2-views-helper-1.3.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.emoji2:emoji2-views-helper:1.3.0] /Users/bytedance/.gradle/caches/8.12/transforms/0972a820b68fd7f01630a2c253513028/transformed/emoji2-views-helper-1.3.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/bytedance/.gradle/caches/8.12/transforms/008fc967a2f459384f8dd81fb695bf9d/transformed/emoji2-1.3.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.emoji2:emoji2:1.3.0] /Users/bytedance/.gradle/caches/8.12/transforms/008fc967a2f459384f8dd81fb695bf9d/transformed/emoji2-1.3.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.loader:loader:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/00e3406e40701083a3822c4004d051ea/transformed/loader-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.loader:loader:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/00e3406e40701083a3822c4004d051ea/transformed/loader-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /Users/bytedance/.gradle/caches/8.12/transforms/b7f655cdd6287d8dfbb3218e5624255d/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /Users/bytedance/.gradle/caches/8.12/transforms/b7f655cdd6287d8dfbb3218e5624255d/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate:1.2.1] /Users/bytedance/.gradle/caches/8.12/transforms/5a3fe05b87edbfa1912b4cfcd5ec7fe9/transformed/savedstate-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate:1.2.1] /Users/bytedance/.gradle/caches/8.12/transforms/5a3fe05b87edbfa1912b4cfcd5ec7fe9/transformed/savedstate-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/bb86fa96e3fb00bc27a96b81cb671e40/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/bb86fa96e3fb00bc27a96b81cb671e40/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/eb252fb83c8869cf1064c6781feb8f3c/transformed/lifecycle-runtime-ktx-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/eb252fb83c8869cf1064c6781feb8f3c/transformed/lifecycle-runtime-ktx-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/492106abd7c929e225f0904459257d4e/transformed/lifecycle-livedata-2.8.5/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/492106abd7c929e225f0904459257d4e/transformed/lifecycle-livedata-2.8.5/AndroidManifest.xml:20:5-44
+MERGED from [androidx.drawerlayout:drawerlayout:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/40a50d13d1a7f506b408d2a69639ba2d/transformed/drawerlayout-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.drawerlayout:drawerlayout:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/40a50d13d1a7f506b408d2a69639ba2d/transformed/drawerlayout-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.viewpager:viewpager:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/98a610097c2271db138d8771f1d9d49f/transformed/viewpager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.viewpager:viewpager:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/98a610097c2271db138d8771f1d9d49f/transformed/viewpager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /Users/bytedance/.gradle/caches/8.12/transforms/c80b6237c146bb6c1d567c4b4b11f8b6/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /Users/bytedance/.gradle/caches/8.12/transforms/c80b6237c146bb6c1d567c4b4b11f8b6/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /Users/bytedance/.gradle/caches/8.12/transforms/09cad4fa40e49f8d8869054e0229ff71/transformed/vectordrawable-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /Users/bytedance/.gradle/caches/8.12/transforms/09cad4fa40e49f8d8869054e0229ff71/transformed/vectordrawable-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.customview:customview:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/516632a4314bf466ca2ddc12c0fc8a2f/transformed/customview-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.customview:customview:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/516632a4314bf466ca2ddc12c0fc8a2f/transformed/customview-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.autofill:autofill:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/686b8bc40367b19af9b5643c90fea28d/transformed/autofill-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.autofill:autofill:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/686b8bc40367b19af9b5643c90fea28d/transformed/autofill-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/85215eb4b0d4cbd871419883e343a96b/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/85215eb4b0d4cbd871419883e343a96b/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:20:5-21:38
+MERGED from [org.jetbrains.androidx.core:core-bundle-android-debug:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/7adf58bc0e2b15f2dae2c835f98b56fc/transformed/core-bundle-debug/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.androidx.core:core-bundle-android-debug:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/7adf58bc0e2b15f2dae2c835f98b56fc/transformed/core-bundle-debug/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-ktx:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/d96933e71697f2523c274effcd10375b/transformed/core-ktx-1.13.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-ktx:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/d96933e71697f2523c274effcd10375b/transformed/core-ktx-1.13.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.graphics:graphics-path:1.0.1] /Users/bytedance/.gradle/caches/8.12/transforms/af57dba2756ffad2449fde0e62e87183/transformed/graphics-path-1.0.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.graphics:graphics-path:1.0.1] /Users/bytedance/.gradle/caches/8.12/transforms/af57dba2756ffad2449fde0e62e87183/transformed/graphics-path-1.0.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/515fdcd5ffbeadf15996ad100b84723e/transformed/core-1.13.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.core:core:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/515fdcd5ffbeadf15996ad100b84723e/transformed/core-1.13.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/0b0577c28c907697cf2c3dc924fa1f60/transformed/lifecycle-runtime-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/0b0577c28c907697cf2c3dc924fa1f60/transformed/lifecycle-runtime-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/f7995aa604d94002b225a9eb10cbea86/transformed/lifecycle-viewmodel-2.8.5/AndroidManifest.xml:4:5-43
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/f7995aa604d94002b225a9eb10cbea86/transformed/lifecycle-viewmodel-2.8.5/AndroidManifest.xml:4:5-43
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/df573270904fade19446142d7f450cf5/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/df573270904fade19446142d7f450cf5/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/7740dd7268933531e17ef321587d16e7/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/7740dd7268933531e17ef321587d16e7/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/b17637220be65413fad8ff468b5f43fe/transformed/lifecycle-viewmodel-savedstate-2.8.5/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/b17637220be65413fad8ff468b5f43fe/transformed/lifecycle-viewmodel-savedstate-2.8.5/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/d5870223a3f5fe591836435f8cb2a7af/transformed/lifecycle-livedata-core-ktx-2.8.5/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/d5870223a3f5fe591836435f8cb2a7af/transformed/lifecycle-livedata-core-ktx-2.8.5/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/f7046c74c3420f4be7e8bf34cbf190c0/transformed/lifecycle-livedata-core-2.8.5/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/f7046c74c3420f4be7e8bf34cbf190c0/transformed/lifecycle-livedata-core-2.8.5/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/07e26ec43dad7d169be6ad12af21fc18/transformed/lifecycle-viewmodel-ktx-2.8.5/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/07e26ec43dad7d169be6ad12af21fc18/transformed/lifecycle-viewmodel-ktx-2.8.5/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/314c43addf52c11a6d91c2960f1ff8a1/transformed/runtime-saveable-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/314c43addf52c11a6d91c2960f1ff8a1/transformed/runtime-saveable-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/bfded6b520e65c39467f1170e9b1c093/transformed/runtime-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-android:1.7.6] /Users/bytedance/.gradle/caches/8.12/transforms/bfded6b520e65c39467f1170e9b1c093/transformed/runtime-release/AndroidManifest.xml:5:5-44
+MERGED from [app.cash.sqldelight:android-driver:2.0.2] /Users/bytedance/.gradle/caches/8.12/transforms/91781eeb27165e53e66d67d60c775b3d/transformed/android-driver-2.0.2-debug/AndroidManifest.xml:5:5-44
+MERGED from [app.cash.sqldelight:android-driver:2.0.2] /Users/bytedance/.gradle/caches/8.12/transforms/91781eeb27165e53e66d67d60c775b3d/transformed/android-driver-2.0.2-debug/AndroidManifest.xml:5:5-44
+MERGED from [androidx.sqlite:sqlite:2.4.0] /Users/bytedance/.gradle/caches/8.12/transforms/5e28f1791caf9c91ae17c02fd4feb603/transformed/sqlite-2.4.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite:2.4.0] /Users/bytedance/.gradle/caches/8.12/transforms/5e28f1791caf9c91ae17c02fd4feb603/transformed/sqlite-2.4.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite-framework:2.4.0] /Users/bytedance/.gradle/caches/8.12/transforms/9020c050e5cb3171269bcb75178702e2/transformed/sqlite-framework-2.4.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite-framework:2.4.0] /Users/bytedance/.gradle/caches/8.12/transforms/9020c050e5cb3171269bcb75178702e2/transformed/sqlite-framework-2.4.0/AndroidManifest.xml:20:5-44
+MERGED from [io.github.aakira:napier-android-debug:2.7.1] /Users/bytedance/.gradle/caches/8.12/transforms/744a151a6815ea8fcdd7c40b52ac543a/transformed/napier-debug/AndroidManifest.xml:5:5-44
+MERGED from [io.github.aakira:napier-android-debug:2.7.1] /Users/bytedance/.gradle/caches/8.12/transforms/744a151a6815ea8fcdd7c40b52ac543a/transformed/napier-debug/AndroidManifest.xml:5:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /Users/bytedance/.gradle/caches/8.12/transforms/30c388e5c93b86c7d5927a8b0a1b1980/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /Users/bytedance/.gradle/caches/8.12/transforms/30c388e5c93b86c7d5927a8b0a1b1980/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /Users/bytedance/.gradle/caches/8.12/transforms/95edd76b49523dce63c4182864ff3613/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /Users/bytedance/.gradle/caches/8.12/transforms/95edd76b49523dce63c4182864ff3613/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/e75b455bdc90674815dcc1a7e21662d3/transformed/cursoradapter-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/e75b455bdc90674815dcc1a7e21662d3/transformed/cursoradapter-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.startup:startup-runtime:1.1.1] /Users/bytedance/.gradle/caches/8.12/transforms/47d646a6a615e378f3dab3b4e0348163/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.startup:startup-runtime:1.1.1] /Users/bytedance/.gradle/caches/8.12/transforms/47d646a6a615e378f3dab3b4e0348163/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.tracing:tracing:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/e10227593ab7a48dd722bf05344c82c3/transformed/tracing-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.tracing:tracing:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/e10227593ab7a48dd722bf05344c82c3/transformed/tracing-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /Users/bytedance/.gradle/caches/8.12/transforms/8bda40a7d403b91b8ef99abe56abe48a/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /Users/bytedance/.gradle/caches/8.12/transforms/8bda40a7d403b91b8ef99abe56abe48a/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/08f411fe0fab4b06be9146661b7a4101/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /Users/bytedance/.gradle/caches/8.12/transforms/08f411fe0fab4b06be9146661b7a4101/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+	android:targetSdkVersion
+		INJECTED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /Users/bytedance/workspace/password-manager/composeApp/src/androidMain/AndroidManifest.xml
+uses-permission#android.permission.USE_FINGERPRINT
+ADDED from [androidx.biometric:biometric:1.2.0-alpha05] /Users/bytedance/.gradle/caches/8.12/transforms/d482e7f73387a105555375c56927e961/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:25:5-74
+	android:name
+		ADDED from [androidx.biometric:biometric:1.2.0-alpha05] /Users/bytedance/.gradle/caches/8.12/transforms/d482e7f73387a105555375c56927e961/transformed/biometric-1.2.0-alpha05/AndroidManifest.xml:25:22-71
+provider#org.jetbrains.compose.resources.AndroidContextProvider
+ADDED from [org.jetbrains.compose.components:components-resources-android:1.7.3] /Users/bytedance/.gradle/caches/8.12/transforms/c947b7bbc0197f30dbdc8d0baec4d64b/transformed/library-release/AndroidManifest.xml:8:9-13:20
+	android:enabled
+		ADDED from [org.jetbrains.compose.components:components-resources-android:1.7.3] /Users/bytedance/.gradle/caches/8.12/transforms/c947b7bbc0197f30dbdc8d0baec4d64b/transformed/library-release/AndroidManifest.xml:11:13-35
+	android:authorities
+		ADDED from [org.jetbrains.compose.components:components-resources-android:1.7.3] /Users/bytedance/.gradle/caches/8.12/transforms/c947b7bbc0197f30dbdc8d0baec4d64b/transformed/library-release/AndroidManifest.xml:10:13-84
+	android:exported
+		ADDED from [org.jetbrains.compose.components:components-resources-android:1.7.3] /Users/bytedance/.gradle/caches/8.12/transforms/c947b7bbc0197f30dbdc8d0baec4d64b/transformed/library-release/AndroidManifest.xml:12:13-37
+	android:name
+		ADDED from [org.jetbrains.compose.components:components-resources-android:1.7.3] /Users/bytedance/.gradle/caches/8.12/transforms/c947b7bbc0197f30dbdc8d0baec4d64b/transformed/library-release/AndroidManifest.xml:9:13-82
+provider#androidx.startup.InitializationProvider
+ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/bytedance/.gradle/caches/8.12/transforms/008fc967a2f459384f8dd81fb695bf9d/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/7740dd7268933531e17ef321587d16e7/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/7740dd7268933531e17ef321587d16e7/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.startup:startup-runtime:1.1.1] /Users/bytedance/.gradle/caches/8.12/transforms/47d646a6a615e378f3dab3b4e0348163/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
+MERGED from [androidx.startup:startup-runtime:1.1.1] /Users/bytedance/.gradle/caches/8.12/transforms/47d646a6a615e378f3dab3b4e0348163/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
+	tools:node
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/bytedance/.gradle/caches/8.12/transforms/008fc967a2f459384f8dd81fb695bf9d/transformed/emoji2-1.3.0/AndroidManifest.xml:28:13-31
+	android:authorities
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/bytedance/.gradle/caches/8.12/transforms/008fc967a2f459384f8dd81fb695bf9d/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
+	android:exported
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/bytedance/.gradle/caches/8.12/transforms/008fc967a2f459384f8dd81fb695bf9d/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
+	android:name
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/bytedance/.gradle/caches/8.12/transforms/008fc967a2f459384f8dd81fb695bf9d/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
+meta-data#androidx.emoji2.text.EmojiCompatInitializer
+ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/bytedance/.gradle/caches/8.12/transforms/008fc967a2f459384f8dd81fb695bf9d/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/bytedance/.gradle/caches/8.12/transforms/008fc967a2f459384f8dd81fb695bf9d/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /Users/bytedance/.gradle/caches/8.12/transforms/008fc967a2f459384f8dd81fb695bf9d/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/515fdcd5ffbeadf15996ad100b84723e/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/515fdcd5ffbeadf15996ad100b84723e/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/515fdcd5ffbeadf15996ad100b84723e/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+permission#com.passwordmanager.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/515fdcd5ffbeadf15996ad100b84723e/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/515fdcd5ffbeadf15996ad100b84723e/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/515fdcd5ffbeadf15996ad100b84723e/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/515fdcd5ffbeadf15996ad100b84723e/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/515fdcd5ffbeadf15996ad100b84723e/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+uses-permission#com.passwordmanager.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/515fdcd5ffbeadf15996ad100b84723e/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.13.1] /Users/bytedance/.gradle/caches/8.12/transforms/515fdcd5ffbeadf15996ad100b84723e/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+meta-data#androidx.lifecycle.ProcessLifecycleInitializer
+ADDED from [androidx.lifecycle:lifecycle-process:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/7740dd7268933531e17ef321587d16e7/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.lifecycle:lifecycle-process:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/7740dd7268933531e17ef321587d16e7/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.lifecycle:lifecycle-process:2.8.5] /Users/bytedance/.gradle/caches/8.12/transforms/7740dd7268933531e17ef321587d16e7/transformed/lifecycle-process-2.8.5/AndroidManifest.xml:30:17-78
+meta-data#androidx.profileinstaller.ProfileInstallerInitializer
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+receiver#androidx.profileinstaller.ProfileInstallReceiver
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+	android:enabled
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+	android:exported
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+	android:permission
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+	android:directBootAware
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+intent-filter#action:name:androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+action#androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+intent-filter#action:name:androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+action#androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+intent-filter#action:name:androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+action#androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+intent-filter#action:name:androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+action#androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /Users/bytedance/.gradle/caches/8.12/transforms/d94850b6458475e58d9982573705fe7e/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
