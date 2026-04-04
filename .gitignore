@@ -1,0 +1,20 @@
+.iml
+.gradle
+.idea
+.DS_Store
+build
+captures
+.externalNativeBuild
+.cxx
+local.properties
+xcuserdata
+.fleet
+.kotlin/*
+log/app
+# 所有子目录的oh-package-lock.json5都一起ignore掉
+**/oh-package-lock.json5`
+**/Build.kt
+**/localMaven
+# ios
+samples/iosDemo/Pods
+samples/iosDemo/Podfile.lock
