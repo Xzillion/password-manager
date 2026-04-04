@@ -12,7 +12,7 @@ xcuserdata
 .kotlin/*
 log/app
 # 所有子目录的oh-package-lock.json5都一起ignore掉
-**/oh-package-lock.json5`
+**/oh-package-lock.json5
 **/Build.kt
 **/localMaven
 # ios
