@@ -41,6 +41,7 @@ import kotlin.random.Random
 @Composable
 fun GeneratorScreen(
     isDesktop: Boolean,
+    onCopy: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = AppThemeColors.current
@@ -175,7 +176,7 @@ fun GeneratorScreen(
                     )
                     AppButton(
                         text = "复制",
-                        onClick = { /* TODO: copy */ },
+                        onClick = { onCopy(generatedPassword) },
                         variant = ButtonVariant.SECONDARY,
                         icon = AppIcons.Copy
                     )
@@ -280,7 +281,7 @@ fun GeneratorScreen(
                     )
                     AppButton(
                         text = "复制",
-                        onClick = { /* TODO: copy */ },
+                        onClick = { onCopy(generatedKey) },
                         variant = ButtonVariant.SECONDARY,
                         icon = AppIcons.Copy
                     )

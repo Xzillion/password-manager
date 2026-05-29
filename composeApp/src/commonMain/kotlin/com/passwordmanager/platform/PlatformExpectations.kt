@@ -46,3 +46,11 @@ expect class ScreenCaptureProtection {
 }
 
 expect fun createScreenCaptureProtection(): ScreenCaptureProtection
+
+// 剪贴板操作
+expect class ClipboardManager {
+    fun copyText(text: String)
+    fun getText(): String?
+}
+
+expect fun createClipboardManager(): ClipboardManager

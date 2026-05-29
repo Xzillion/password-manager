@@ -6,12 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,15 +13,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.passwordmanager.domain.usecase.AuthenticateUseCase
-import com.passwordmanager.presentation.components.AppFloatingActionButton
+import com.passwordmanager.platform.ClipboardManager
 import com.passwordmanager.presentation.components.AppIcons
 import com.passwordmanager.presentation.components.BottomNav
 import com.passwordmanager.presentation.components.BottomNavItem
+import com.passwordmanager.presentation.components.PasswordEditModal
 import com.passwordmanager.presentation.components.Sidebar
 import com.passwordmanager.presentation.components.SidebarNavItem
+import com.passwordmanager.presentation.components.AppToast
 import com.passwordmanager.presentation.components.WindowSize
-import com.passwordmanager.presentation.components.WindowSizeClass
 import com.passwordmanager.presentation.theme.AppThemeColors
+import org.koin.compose.koinInject
 
 enum class MainTab(val label: String) {
     PASSWORDS("密码库"),
@@ -45,9 +41,21 @@ fun AppShell(
 ) {
     val colors = AppThemeColors.current
     val isDesktop = windowSize.isDesktop
+    val clipboardManager: ClipboardManager = koinInject()
+
     var selectedTab by remember { mutableStateOf(MainTab.PASSWORDS) }
     var showPasswordEditModal by remember { mutableStateOf(false) }
     var selectedPasswordId by remember { mutableStateOf<String?>(null) }
+    var toastMessage by remember { mutableStateOf<String?>(null) }
+
+    fun showToast(message: String) {
+        toastMessage = message
+    }
+
+    fun copyToClipboard(text: String, label: String) {
+        clipboardManager.copyText(text)
+        showToast("${label}已复制")
+    }
 
     val sidebarItems = listOf(
         SidebarNavItem("passwords", "密码库", AppIcons.Key),
@@ -83,10 +91,21 @@ fun AppShell(
                 when (selectedTab) {
                     MainTab.PASSWORDS -> PasswordListScreen(
                         isDesktop = true,
-                        onAddPassword = { showPasswordEditModal = true },
-                        onPasswordClick = { id -> selectedPasswordId = id }
+                        onAddPassword = {
+                            selectedPasswordId = null
+                            showPasswordEditModal = true
+                        },
+                        onPasswordClick = { id ->
+                            selectedPasswordId = id
+                            showPasswordEditModal = true
+                        },
+                        onCopyUsername = { username -> copyToClipboard(username, "用户名") },
+                        onCopyPassword = { password -> copyToClipboard(password, "密码") }
                     )
-                    MainTab.GENERATOR -> GeneratorScreen(isDesktop = true)
+                    MainTab.GENERATOR -> GeneratorScreen(
+                        isDesktop = true,
+                        onCopy = { text -> copyToClipboard(text, "内容") }
+                    )
                     MainTab.SETTINGS -> SettingsScreen(
                         authUseCase = authUseCase,
                         isDesktop = true,
@@ -102,10 +121,21 @@ fun AppShell(
                 when (selectedTab) {
                     MainTab.PASSWORDS -> PasswordListScreen(
                         isDesktop = false,
-                        onAddPassword = { showPasswordEditModal = true },
-                        onPasswordClick = { id -> selectedPasswordId = id }
+                        onAddPassword = {
+                            selectedPasswordId = null
+                            showPasswordEditModal = true
+                        },
+                        onPasswordClick = { id ->
+                            selectedPasswordId = id
+                            showPasswordEditModal = true
+                        },
+                        onCopyUsername = { username -> copyToClipboard(username, "用户名") },
+                        onCopyPassword = { password -> copyToClipboard(password, "密码") }
                     )
-                    MainTab.GENERATOR -> GeneratorScreen(isDesktop = false)
+                    MainTab.GENERATOR -> GeneratorScreen(
+                        isDesktop = false,
+                        onCopy = { text -> copyToClipboard(text, "内容") }
+                    )
                     MainTab.SETTINGS -> SettingsScreen(
                         authUseCase = authUseCase,
                         isDesktop = false,
@@ -131,23 +161,34 @@ fun AppShell(
 
     // Password edit modal
     if (showPasswordEditModal) {
-        com.passwordmanager.presentation.components.PasswordEditModal(
+        PasswordEditModal(
             title = if (selectedPasswordId != null) "编辑密码" else "新增密码",
             isEditing = selectedPasswordId != null,
             onSave = { name, category, platform, url, username, password, notes ->
                 // TODO: save to repository
                 showPasswordEditModal = false
                 selectedPasswordId = null
+                showToast("密码已保存")
             },
             onDelete = {
                 // TODO: delete from repository
                 showPasswordEditModal = false
                 selectedPasswordId = null
+                showToast("密码已删除")
             },
             onDismiss = {
                 showPasswordEditModal = false
                 selectedPasswordId = null
             }
+        )
+    }
+
+    // Toast
+    toastMessage?.let { message ->
+        AppToast(
+            message = message,
+            visible = true,
+            onDismiss = { toastMessage = null }
         )
     }
 }

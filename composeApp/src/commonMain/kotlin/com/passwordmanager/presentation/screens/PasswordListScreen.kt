@@ -23,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.passwordmanager.domain.model.Category
@@ -41,11 +40,14 @@ fun PasswordListScreen(
     isDesktop: Boolean,
     onAddPassword: () -> Unit,
     onPasswordClick: (String) -> Unit,
+    onCopyUsername: (String) -> Unit,
+    onCopyPassword: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = AppThemeColors.current
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("all") }
+    var starredIds by remember { mutableStateOf(setOf("1", "2", "6")) } // Mock starred IDs
 
     // Mock data - in real app this would come from repository
     val mockPasswords = remember {
@@ -88,7 +90,7 @@ fun PasswordListScreen(
                 pw.platform.contains(searchQuery, ignoreCase = true) ||
                 pw.username.contains(searchQuery, ignoreCase = true)
         matchesCategory && matchesSearch
-    }.sortedByDescending { it.starred }
+    }.sortedByDescending { it.id in starredIds }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -144,11 +146,17 @@ fun PasswordListScreen(
                 ) {
                     items(filteredPasswords, key = { it.id }) { pw ->
                         PasswordCard(
-                            data = pw,
+                            data = pw.copy(starred = pw.id in starredIds),
                             onClick = { onPasswordClick(pw.id) },
-                            onCopyUsername = { /* TODO: copy */ },
-                            onCopyPassword = { /* TODO: copy */ },
-                            onToggleStar = { /* TODO: toggle */ }
+                            onCopyUsername = { onCopyUsername(pw.username) },
+                            onCopyPassword = { onCopyPassword(pw.username) }, // In real app, would copy actual password
+                            onToggleStar = {
+                                starredIds = if (pw.id in starredIds) {
+                                    starredIds - pw.id
+                                } else {
+                                    starredIds + pw.id
+                                }
+                            }
                         )
                     }
                 }

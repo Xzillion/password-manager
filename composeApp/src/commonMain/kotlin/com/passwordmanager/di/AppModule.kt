@@ -13,6 +13,7 @@ import com.passwordmanager.platform.createSecureKeyStore
 import com.passwordmanager.platform.createPlatformFileSystem
 import com.passwordmanager.platform.createAuthRepository
 import com.passwordmanager.platform.createScreenCaptureProtection
+import com.passwordmanager.platform.createClipboardManager
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
@@ -22,6 +23,7 @@ val appModule = module {
     single { createSecureKeyStore() }
     single { createPlatformFileSystem() }
     single { createScreenCaptureProtection() }
+    single { createClipboardManager() }
 
     // Data Sources
     singleOf(::PasswordDao)
