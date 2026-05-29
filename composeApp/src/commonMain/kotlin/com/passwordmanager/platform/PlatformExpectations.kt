@@ -1,6 +1,8 @@
 package com.passwordmanager.platform
 
 import com.passwordmanager.domain.repository.AuthRepository
+import com.passwordmanager.domain.usecase.CryptoUseCase
+import com.passwordmanager.db.PasswordDatabase
 
 expect class SecretKey
 
@@ -34,6 +36,8 @@ expect fun createBiometricAuthenticator(): BiometricAuthenticator
 expect fun createSecureKeyStore(): SecureKeyStore
 expect fun createPlatformFileSystem(): PlatformFileSystem
 expect fun createAuthRepository(biometricAuth: BiometricAuthenticator, keyStore: SecureKeyStore): AuthRepository
+expect fun createCryptoUseCase(keyStore: SecureKeyStore): CryptoUseCase
+expect fun createDatabaseDriver(): PasswordDatabase
 
 // 禁止截屏功能
 expect class ScreenCaptureProtection {

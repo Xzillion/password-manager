@@ -2,6 +2,7 @@ package com.passwordmanager.data.repository
 
 import com.passwordmanager.domain.model.AuthState
 import com.passwordmanager.domain.model.AuthError
+import com.passwordmanager.domain.repository.AuthRepository
 import com.passwordmanager.platform.BiometricAuthenticator
 import com.passwordmanager.platform.SecureKeyStore
 
