@@ -16,5 +16,5 @@ actual fun createPlatformFileSystem(): PlatformFileSystem {
 }
 
 actual fun createAuthRepository(biometricAuth: BiometricAuthenticator, keyStore: SecureKeyStore): AuthRepository {
-    return AuthRepositoryImpl(biometricAuth, keyStore)
+    return AuthRepositoryImpl(biometricAuth, keyStore, createPlatformFileSystem())
 }

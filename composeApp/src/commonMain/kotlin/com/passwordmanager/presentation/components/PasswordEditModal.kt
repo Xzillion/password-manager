@@ -100,7 +100,7 @@ fun PasswordEditModal(
                     )
                     IconButton(onClick = onDismiss) {
                         Icon(
-                            AppIcons.ArrowBack,
+                            AppIcons.Close,
                             contentDescription = "关闭",
                             tint = colors.fg2
                         )

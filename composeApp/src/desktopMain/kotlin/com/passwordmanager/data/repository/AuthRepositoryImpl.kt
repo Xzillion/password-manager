@@ -4,20 +4,66 @@ import com.passwordmanager.domain.model.AuthState
 import com.passwordmanager.domain.model.AuthError
 import com.passwordmanager.domain.repository.AuthRepository
 import com.passwordmanager.platform.BiometricAuthenticator
+import com.passwordmanager.platform.PlatformFileSystem
 import com.passwordmanager.platform.SecureKeyStore
+import java.io.File
 
 actual class AuthRepositoryImpl(
     private val biometricAuth: BiometricAuthenticator,
-    private val keyStore: SecureKeyStore
+    private val keyStore: SecureKeyStore,
+    private val fileSystem: PlatformFileSystem
 ) : AuthRepository {
 
     private var currentAuthState: AuthState = AuthState.Idle
     private var storedPinHash: String? = null
     private var biometricEnabled: Boolean = false
 
+    init {
+        // Load persisted PIN hash on initialization
+        loadPersistedPinHash()
+    }
+
+    private fun loadPersistedPinHash() {
+        try {
+            val configDir = File(System.getProperty("user.home"), ".password_manager")
+            val pinFile = File(configDir, "pin.hash")
+            if (pinFile.exists()) {
+                storedPinHash = pinFile.readText().takeIf { it.isNotEmpty() }
+            }
+            val bioFile = File(configDir, "biometric.enabled")
+            if (bioFile.exists()) {
+                biometricEnabled = bioFile.readText().toBoolean()
+            }
+        } catch (e: Exception) {
+            // Ignore errors on load
+        }
+    }
+
+    private fun persistPinHash(hash: String?) {
+        try {
+            val configDir = File(System.getProperty("user.home"), ".password_manager")
+            configDir.mkdirs()
+            val pinFile = File(configDir, "pin.hash")
+            pinFile.writeText(hash ?: "")
+        } catch (e: Exception) {
+            // Ignore errors on save
+        }
+    }
+
+    private fun persistBiometricEnabled(enabled: Boolean) {
+        try {
+            val configDir = File(System.getProperty("user.home"), ".password_manager")
+            configDir.mkdirs()
+            val bioFile = File(configDir, "biometric.enabled")
+            bioFile.writeText(enabled.toString())
+        } catch (e: Exception) {
+            // Ignore errors on save
+        }
+    }
+
     actual override suspend fun authenticateWithBiometric(): AuthState {
         currentAuthState = AuthState.Authenticating
-        
+
         return if (!biometricAuth.isAvailable()) {
             currentAuthState = AuthState.Failed(AuthError.BIOMETRIC_UNAVAILABLE)
             currentAuthState
@@ -38,14 +84,15 @@ actual class AuthRepositoryImpl(
 
     actual override suspend fun authenticateWithPin(pin: String): AuthState {
         currentAuthState = AuthState.Authenticating
-        
+
         if (storedPinHash == null) {
+            // First time - set the PIN
             setPin(pin)
             val token = generateToken()
             currentAuthState = AuthState.Authenticated(token)
             return currentAuthState
         }
-        
+
         val inputHash = hashPin(pin)
         return if (inputHash == storedPinHash) {
             val token = generateToken()
@@ -59,6 +106,7 @@ actual class AuthRepositoryImpl(
 
     actual override suspend fun setPin(pin: String) {
         storedPinHash = hashPin(pin)
+        persistPinHash(storedPinHash)
     }
 
     actual override suspend fun hasPin(): Boolean {
@@ -88,6 +136,7 @@ actual class AuthRepositoryImpl(
 
     actual override suspend fun setBiometricEnabled(enabled: Boolean) {
         biometricEnabled = enabled
+        persistBiometricEnabled(enabled)
     }
 
     actual override fun getAuthState(): AuthState = currentAuthState
