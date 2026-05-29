@@ -1,8 +1,10 @@
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
 package com.passwordmanager.platform
 
 import platform.LocalAuthentication.LAContext
 import platform.LocalAuthentication.LAPolicyDeviceOwnerAuthenticationWithBiometrics
-import platform.Foundation.NSError
+import kotlinx.cinterop.*
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
@@ -10,17 +12,13 @@ actual class BiometricAuthenticator {
 
     actual suspend fun isAvailable(): Boolean {
         val context = LAContext()
-        var error: NSError? = null
-        return context.canEvaluatePolicy(
-            LAPolicyDeviceOwnerAuthenticationWithBiometrics,
-            error = error
-        )
+        return context.canEvaluatePolicy(LAPolicyDeviceOwnerAuthenticationWithBiometrics, null)
     }
 
     actual suspend fun authenticate(reason: String): AuthResult {
         return suspendCancellableCoroutine { continuation ->
             val context = LAContext()
-            
+
             context.evaluatePolicy(
                 LAPolicyDeviceOwnerAuthenticationWithBiometrics,
                 localizedReason = reason

@@ -1,5 +1,8 @@
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
 package com.passwordmanager.platform
 
+import kotlinx.cinterop.*
 import platform.Foundation.*
 
 actual class PlatformFileSystem {
@@ -32,7 +35,7 @@ actual class PlatformFileSystem {
 
     actual fun listFiles(dir: String): List<String> {
         val fileManager = NSFileManager.defaultManager
-        val contents = fileManager.contentsOfDirectoryAtPath(dir, error = null)
+        val contents = fileManager.contentsOfDirectoryAtPath(dir, null)
         return (contents as? List<*>)?.filterIsInstance<String>()?.map { "$dir/$it" } ?: emptyList()
     }
 
@@ -43,17 +46,17 @@ actual class PlatformFileSystem {
 }
 
 private fun ByteArray.toNSData(): NSData {
-    return NSMutableData().apply {
-        this@toNSData.forEach { appendBytes(byteArrayOf(it), 1u) }
+    return usePinned { pinned ->
+        NSData.dataWithBytes(pinned.addressOf(0), this.size.toULong())
     }
 }
 
 private fun NSData.toByteArray(): ByteArray {
     val bytes = ByteArray(this.length.toInt())
     if (this.length > 0u) {
-        this.getBytes(bytes.refTo(0).getPointer(EmptyScope), this.length)
+        bytes.usePinned { pinned ->
+            this.getBytes(pinned.addressOf(0), this.length)
+        }
     }
     return bytes
 }
-
-private object EmptyScope : kotlinx.cinterop.Scope
