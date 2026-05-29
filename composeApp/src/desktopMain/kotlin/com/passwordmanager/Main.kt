@@ -17,7 +17,7 @@ fun main() = application {
         title = "Password Manager",
         state = rememberWindowState()
     ) {
-        window.minimumSize = Dimension(400, 600)
+        window.minimumSize = Dimension(800, 600)
         App()
     }
 }
