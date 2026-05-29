@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import com.passwordmanager.domain.model.AuthState
 import com.passwordmanager.domain.usecase.AuthenticateUseCase
 import com.passwordmanager.presentation.components.AppButton
-import com.passwordmanager.presentation.components.AppToggle
 import com.passwordmanager.presentation.components.ButtonVariant
 import com.passwordmanager.presentation.components.SettingsItem
 import com.passwordmanager.presentation.components.SettingsItemWithButton
@@ -37,6 +36,8 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
     authUseCase: AuthenticateUseCase,
     isDesktop: Boolean,
+    isDarkTheme: Boolean = true,
+    onThemeChange: (Boolean) -> Unit = {},
     onLogout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -44,7 +45,6 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     var biometricEnabled by remember { mutableStateOf(false) }
     var biometricAvailable by remember { mutableStateOf(false) }
-    var isDarkMode by remember { mutableStateOf(true) } // Default to dark
 
     LaunchedEffect(Unit) {
         biometricAvailable = authUseCase.isBiometricAvailable()
@@ -62,8 +62,8 @@ fun SettingsScreen(
             SettingsItemWithToggle(
                 title = "深色模式",
                 description = "切换深色 / 浅色主题",
-                checked = isDarkMode,
-                onCheckedChange = { isDarkMode = it }
+                checked = isDarkTheme,
+                onCheckedChange = { onThemeChange(it) }
             )
         }
 

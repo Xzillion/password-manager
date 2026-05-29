@@ -27,7 +27,10 @@ import com.passwordmanager.presentation.theme.AppThemeColors
 import org.koin.compose.koinInject
 
 @Composable
-fun NavHost() {
+fun NavHost(
+    isDarkTheme: Boolean = true,
+    onThemeChange: (Boolean) -> Unit = {}
+) {
     val colors = AppThemeColors.current
     val authUseCase: AuthenticateUseCase = koinInject()
     val screenCaptureProtection: ScreenCaptureProtection = koinInject()
@@ -75,6 +78,8 @@ fun NavHost() {
             AppShell(
                 authUseCase = authUseCase,
                 windowSize = windowSize,
+                isDarkTheme = isDarkTheme,
+                onThemeChange = onThemeChange,
                 onLogout = { isAuthenticated = false },
                 onLock = { isAuthenticated = false }
             )

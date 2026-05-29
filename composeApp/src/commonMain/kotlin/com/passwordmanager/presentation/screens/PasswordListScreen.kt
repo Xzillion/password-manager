@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.passwordmanager.domain.model.Category
 import com.passwordmanager.presentation.components.AppFloatingActionButton
@@ -38,6 +39,7 @@ import com.passwordmanager.presentation.theme.color
 @Composable
 fun PasswordListScreen(
     isDesktop: Boolean,
+    windowWidth: Dp = 800.dp,
     onAddPassword: () -> Unit,
     onPasswordClick: (String) -> Unit,
     onCopyUsername: (String) -> Unit,
@@ -92,13 +94,17 @@ fun PasswordListScreen(
         matchesCategory && matchesSearch
     }.sortedByDescending { it.id in starredIds }
 
+    // Calculate adaptive column width based on window width
+    val minColumnWidth = if (isDesktop) 320.dp else 300.dp
+    val horizontalPadding = if (isDesktop) 32.dp else 16.dp
+
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             // Sticky search bar + categories
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = if (isDesktop) 32.dp else 16.dp)
+                    .padding(horizontal = horizontalPadding)
                     .padding(top = 16.dp, bottom = 4.dp)
             ) {
                 SearchBar(
@@ -133,12 +139,11 @@ fun PasswordListScreen(
                     )
                 }
             } else {
-                val columns = if (isDesktop) 3 else 1
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(columns),
+                    columns = GridCells.Adaptive(minColumnWidth),
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(
-                        horizontal = if (isDesktop) 32.dp else 16.dp,
+                        horizontal = horizontalPadding,
                         vertical = 12.dp
                     ),
                     verticalArrangement = Arrangement.spacedBy(12.dp),

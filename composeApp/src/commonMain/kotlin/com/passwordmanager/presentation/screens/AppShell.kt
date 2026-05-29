@@ -35,6 +35,8 @@ enum class MainTab(val label: String) {
 fun AppShell(
     authUseCase: AuthenticateUseCase,
     windowSize: WindowSize,
+    isDarkTheme: Boolean = true,
+    onThemeChange: (Boolean) -> Unit = {},
     onLogout: () -> Unit,
     onLock: () -> Unit,
     modifier: Modifier = Modifier
@@ -91,6 +93,7 @@ fun AppShell(
                 when (selectedTab) {
                     MainTab.PASSWORDS -> PasswordListScreen(
                         isDesktop = true,
+                        windowWidth = windowSize.width,
                         onAddPassword = {
                             selectedPasswordId = null
                             showPasswordEditModal = true
@@ -109,6 +112,8 @@ fun AppShell(
                     MainTab.SETTINGS -> SettingsScreen(
                         authUseCase = authUseCase,
                         isDesktop = true,
+                        isDarkTheme = isDarkTheme,
+                        onThemeChange = onThemeChange,
                         onLogout = onLogout
                     )
                 }
@@ -121,6 +126,7 @@ fun AppShell(
                 when (selectedTab) {
                     MainTab.PASSWORDS -> PasswordListScreen(
                         isDesktop = false,
+                        windowWidth = windowSize.width,
                         onAddPassword = {
                             selectedPasswordId = null
                             showPasswordEditModal = true
@@ -139,6 +145,8 @@ fun AppShell(
                     MainTab.SETTINGS -> SettingsScreen(
                         authUseCase = authUseCase,
                         isDesktop = false,
+                        isDarkTheme = isDarkTheme,
+                        onThemeChange = onThemeChange,
                         onLogout = onLogout
                     )
                 }
