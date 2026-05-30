@@ -2,6 +2,8 @@ package com.passwordmanager.domain.usecase
 
 import com.passwordmanager.domain.model.AuthState
 import com.passwordmanager.domain.repository.AuthRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class AuthenticateUseCase(private val authRepository: AuthRepository) {
 
@@ -13,7 +15,9 @@ class AuthenticateUseCase(private val authRepository: AuthRepository) {
     }
 
     suspend fun authenticateWithPin(pin: String): AuthState {
-        return authRepository.authenticateWithPin(pin)
+        return withContext(Dispatchers.Default) {
+            authRepository.authenticateWithPin(pin)
+        }
     }
 
     suspend fun isBiometricAvailable(): Boolean {
@@ -29,7 +33,9 @@ class AuthenticateUseCase(private val authRepository: AuthRepository) {
     }
 
     suspend fun setPin(pin: String) {
-        authRepository.setPin(pin)
+        withContext(Dispatchers.Default) {
+            authRepository.setPin(pin)
+        }
     }
 
     suspend fun setBiometricEnabled(enabled: Boolean) {
@@ -37,11 +43,15 @@ class AuthenticateUseCase(private val authRepository: AuthRepository) {
     }
 
     suspend fun verifyPin(pin: String): Boolean {
-        return authRepository.verifyPin(pin)
+        return withContext(Dispatchers.Default) {
+            authRepository.verifyPin(pin)
+        }
     }
 
     suspend fun changePin(oldPin: String, newPin: String): Boolean {
-        return authRepository.changePin(oldPin, newPin)
+        return withContext(Dispatchers.Default) {
+            authRepository.changePin(oldPin, newPin)
+        }
     }
 
     suspend fun logout() {

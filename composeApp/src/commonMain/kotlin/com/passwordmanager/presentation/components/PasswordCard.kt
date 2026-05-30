@@ -26,9 +26,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.passwordmanager.domain.model.Category
+import com.passwordmanager.domain.model.CategoryDefinition
 import com.passwordmanager.presentation.theme.AppThemeColors
-import com.passwordmanager.presentation.theme.color
+import com.passwordmanager.presentation.theme.toComposeColor
 
 data class PasswordCardData(
     val id: String,
@@ -36,7 +36,8 @@ data class PasswordCardData(
     val platform: String,
     val url: String,
     val username: String,
-    val category: Category,
+    val categoryId: String,
+    val category: CategoryDefinition?,
     val strength: Int, // 1-5
     val starred: Boolean = false
 )
@@ -51,7 +52,7 @@ fun PasswordCard(
     modifier: Modifier = Modifier
 ) {
     val colors = AppThemeColors.current
-    val catColor = data.category.color()
+    val catColor = data.category?.colorHex?.toComposeColor() ?: colors.fg3
 
     Row(
         modifier = modifier
@@ -121,7 +122,9 @@ fun PasswordCard(
                 Text(
                     text = data.platform,
                     style = MaterialTheme.typography.labelSmall,
-                    color = colors.fg3
+                    color = colors.fg3,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

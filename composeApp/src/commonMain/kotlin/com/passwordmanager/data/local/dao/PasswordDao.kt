@@ -2,7 +2,6 @@ package com.passwordmanager.data.local.dao
 
 import com.passwordmanager.db.PasswordDatabase
 import com.passwordmanager.domain.model.PasswordEntry
-import com.passwordmanager.domain.model.Category
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +23,7 @@ class PasswordDao(private val database: PasswordDatabase) {
                     url = url,
                     notes = notes,
                     salt = salt,
-                    category = Category.valueOf(category),
+                    category = category,
                     createdAt = createdAt,
                     updatedAt = updatedAt
                 )
@@ -45,7 +44,7 @@ class PasswordDao(private val database: PasswordDatabase) {
                     url = url,
                     notes = notes,
                     salt = salt,
-                    category = Category.valueOf(category),
+                    category = category,
                     createdAt = createdAt,
                     updatedAt = updatedAt
                 )
@@ -66,7 +65,7 @@ class PasswordDao(private val database: PasswordDatabase) {
                     url = url,
                     notes = notes,
                     salt = salt,
-                    category = Category.valueOf(category),
+                    category = category,
                     createdAt = createdAt,
                     updatedAt = updatedAt
                 )
@@ -84,7 +83,7 @@ class PasswordDao(private val database: PasswordDatabase) {
             url = entry.url,
             notes = entry.notes,
             salt = entry.salt,
-            category = entry.category.name,
+            category = entry.category,
             created_at = entry.createdAt,
             updated_at = entry.updatedAt
         )
@@ -92,6 +91,14 @@ class PasswordDao(private val database: PasswordDatabase) {
 
     suspend fun deleteById(id: String) = withContext(Dispatchers.Default) {
         database.passwordsQueries.deleteById(id)
+    }
+
+    suspend fun updateCategory(fromCategory: String, toCategory: String, updatedAt: Long) = withContext(Dispatchers.Default) {
+        database.passwordsQueries.updateCategory(
+            fromCategory = fromCategory,
+            toCategory = toCategory,
+            updatedAt = updatedAt
+        )
     }
 
     suspend fun searchByKeyword(keyword: String): List<PasswordEntry> = withContext(Dispatchers.Default) {
@@ -107,7 +114,7 @@ class PasswordDao(private val database: PasswordDatabase) {
                     url = url,
                     notes = notes,
                     salt = salt,
-                    category = Category.valueOf(category),
+                    category = category,
                     createdAt = createdAt,
                     updatedAt = updatedAt
                 )

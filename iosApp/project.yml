@@ -1,0 +1,34 @@
+name: PasswordManager
+options:
+  bundleIdPrefix: com.passwordmanager
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "15.0"
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  PasswordManager:
+    type: application
+    platform: iOS
+    sources:
+      - PasswordManager
+    settings:
+      base:
+        INFOPLIST_FILE: PasswordManager/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.passwordmanager.app
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    dependencies:
+      - framework: ../composeApp/build/bin/iosSimulatorArm64/debugFramework/composeApp.framework
+        embed: true
+    preBuildScripts:
+      - name: "Copy Framework"
+        script: |
+          cp -R "${SRCROOT}/../composeApp/build/bin/iosSimulatorArm64/debugFramework/composeApp.framework" "${BUILT_PRODUCTS_DIR}/${FRAMEWORKS_FOLDER_PATH}/"

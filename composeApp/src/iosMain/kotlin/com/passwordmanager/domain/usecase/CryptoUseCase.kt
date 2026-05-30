@@ -199,10 +199,7 @@ private class HmacSha256(private val key: ByteArray) {
     private val opad: ByteArray
 
     init {
-        val k = if (key.size > 64) sha256(key) else key.copyOf()
-        if (k.size < 64) {
-            for (i in k.size until 64) k[i] = 0
-        }
+        val k = if (key.size > 64) sha256(key).copyOf(64) else key.copyOf(64)
 
         ipad = ByteArray(64)
         opad = ByteArray(64)

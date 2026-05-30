@@ -1,5 +1,8 @@
 package com.passwordmanager.domain.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class PasswordEntry(
     val id: String,
     val title: String,
@@ -9,7 +12,7 @@ data class PasswordEntry(
     val url: String?,
     val notes: String?,
     val salt: ByteArray,
-    val category: Category,
+    val category: String,
     val createdAt: Long,
     val updatedAt: Long
 ) {

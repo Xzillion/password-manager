@@ -17,9 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.passwordmanager.domain.model.Category
 import com.passwordmanager.presentation.theme.AppThemeColors
-import com.passwordmanager.presentation.theme.color
 
 data class CategoryItem(
     val id: String,

@@ -12,8 +12,10 @@ import com.passwordmanager.platform.createBiometricAuthenticator
 import com.passwordmanager.platform.createSecureKeyStore
 import com.passwordmanager.platform.createPlatformFileSystem
 import com.passwordmanager.platform.createAuthRepository
+import com.passwordmanager.platform.createCryptoUseCase
 import com.passwordmanager.platform.createScreenCaptureProtection
 import com.passwordmanager.platform.createClipboardManager
+import com.passwordmanager.platform.createDatabaseDriver
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
@@ -24,6 +26,7 @@ val appModule = module {
     single { createPlatformFileSystem() }
     single { createScreenCaptureProtection() }
     single { createClipboardManager() }
+    single { createDatabaseDriver() }
 
     // Data Sources
     singleOf(::PasswordDao)
@@ -33,6 +36,7 @@ val appModule = module {
     single<AuthRepository> { createAuthRepository(get(), get()) }
 
     // UseCases
+    single { createCryptoUseCase(get()) }
     singleOf(::AuthenticateUseCase)
     singleOf(::PasswordGeneratorUseCase)
     single { BackupUseCase(get(), get(), get()) }

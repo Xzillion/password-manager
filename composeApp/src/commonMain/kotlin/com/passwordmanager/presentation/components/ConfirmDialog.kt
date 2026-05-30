@@ -20,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import com.passwordmanager.presentation.theme.AppThemeColors
 
 @Composable
@@ -35,7 +34,7 @@ fun ConfirmDialog(
 ) {
     val colors = AppThemeColors.current
 
-    Dialog(onDismissRequest = onDismiss) {
+    AnimatedDialog(onDismissRequest = onDismiss) { dismiss, finishWith ->
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -77,7 +76,7 @@ fun ConfirmDialog(
 
                 AppButton(
                     text = confirmText,
-                    onClick = onConfirm,
+                    onClick = { finishWith(onConfirm) },
                     variant = if (isDanger) ButtonVariant.DANGER else ButtonVariant.PRIMARY,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -86,7 +85,7 @@ fun ConfirmDialog(
 
                 AppButton(
                     text = cancelText,
-                    onClick = onDismiss,
+                    onClick = dismiss,
                     variant = ButtonVariant.SECONDARY,
                     modifier = Modifier.fillMaxWidth()
                 )

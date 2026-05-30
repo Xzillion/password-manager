@@ -29,7 +29,9 @@ import org.koin.compose.koinInject
 @Composable
 fun NavHost(
     isDarkTheme: Boolean = true,
-    onThemeChange: (Boolean) -> Unit = {}
+    autoLockMillis: Long = 60_000L,
+    onThemeChange: (Boolean) -> Unit = {},
+    onAutoLockChange: (Long) -> Unit = {}
 ) {
     val colors = AppThemeColors.current
     val authUseCase: AuthenticateUseCase = koinInject()
@@ -79,7 +81,9 @@ fun NavHost(
                 authUseCase = authUseCase,
                 windowSize = windowSize,
                 isDarkTheme = isDarkTheme,
+                autoLockMillis = autoLockMillis,
                 onThemeChange = onThemeChange,
+                onAutoLockChange = onAutoLockChange,
                 onLogout = { isAuthenticated = false },
                 onLock = { isAuthenticated = false }
             )

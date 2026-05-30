@@ -17,7 +17,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.passwordmanager.domain.model.Category
 
 // Design prototype color system - Green accent theme
 @Immutable
@@ -275,18 +274,4 @@ object AppThemeColors {
         get() = LocalAppColors.current
 }
 
-fun Category.color(): Color = when (this) {
-    Category.CREDIT_CARD -> Color(0xFFEC4899)
-    Category.SOCIAL -> Color(0xFFA855F7)
-    Category.EMAIL -> Color(0xFF3B82F6)
-    Category.BANKING -> Color(0xFFF59E0B)
-    Category.OTHER -> Color(0xFF6B7280)
-}
-
-fun Category.icon(): String = when (this) {
-    Category.CREDIT_CARD -> "💳"
-    Category.SOCIAL -> "👥"
-    Category.EMAIL -> "📧"
-    Category.BANKING -> "🏦"
-    Category.OTHER -> "📁"
-}
+fun Long.toComposeColor(): Color = Color(this)

@@ -1,5 +1,8 @@
 package com.passwordmanager.platform
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.VisualTransformation
 import com.passwordmanager.domain.repository.AuthRepository
 import com.passwordmanager.domain.usecase.CryptoUseCase
 import com.passwordmanager.db.PasswordDatabase
@@ -21,6 +24,7 @@ expect class SecureKeyStore {
     fun getKey(alias: String): SecretKey?
     fun deleteKey(alias: String)
     fun storeKey(alias: String, key: SecretKey)
+    fun deriveKeyFromPin(pin: String, salt: ByteArray): SecretKey
 }
 
 expect class PlatformFileSystem {
@@ -54,3 +58,19 @@ expect class ClipboardManager {
 }
 
 expect fun createClipboardManager(): ClipboardManager
+
+// 平台特定的 Modifier 扩展
+@Composable
+expect fun Modifier.platformImePadding(): Modifier
+
+// 平台特定的密码可视转换
+@Composable
+expect fun platformPasswordVisualTransformation(): VisualTransformation
+
+// 平台特定的状态栏 padding
+@Composable
+expect fun Modifier.platformStatusBarPadding(): Modifier
+
+// 平台特定的底部导航栏 padding
+@Composable
+expect fun Modifier.platformNavigationBarPadding(): Modifier

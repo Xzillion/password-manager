@@ -166,6 +166,8 @@ fun GeneratorScreen(
                                 if (includeLowercase) append("abcdefghijklmnopqrstuvwxyz")
                                 if (includeDigits) append("0123456789")
                                 if (includeSymbols) append("!@#$%^&*()_+-=[]{}|;:,.<>?")
+                            }.let { source ->
+                                if (excludeSimilar) source.filterNot { it in "0OIl1" } else source
                             }
                             if (chars.isNotEmpty()) {
                                 generatedPassword = (1..passwordLength.toInt()).map { chars.random() }.joinToString("")
@@ -176,7 +178,11 @@ fun GeneratorScreen(
                     )
                     AppButton(
                         text = "复制",
-                        onClick = { onCopy(generatedPassword) },
+                        onClick = {
+                            if (generatedPassword != "点击下方按钮生成") {
+                                onCopy(generatedPassword)
+                            }
+                        },
                         variant = ButtonVariant.SECONDARY,
                         icon = AppIcons.Copy
                     )
@@ -273,15 +279,23 @@ fun GeneratorScreen(
                     AppButton(
                         text = "生成密钥",
                         onClick = {
-                            val bytes = ByteArray(32)
+                            val bytes = ByteArray(keyType.byteLength())
                             Random.nextBytes(bytes)
-                            generatedKey = bytes.joinToString("") { "%02x".format(it) }
+                            generatedKey = when (keyFormat) {
+                                "Base64" -> bytes.toBase64()
+                                "原始字节" -> bytes.joinToString(" ") { (it.toInt() and 0xFF).toString() }
+                                else -> bytes.toHexString()
+                            }
                         },
                         icon = AppIcons.Refresh
                     )
                     AppButton(
                         text = "复制",
-                        onClick = { onCopy(generatedKey) },
+                        onClick = {
+                            if (generatedKey != "点击下方按钮生成") {
+                                onCopy(generatedKey)
+                            }
+                        },
                         variant = ButtonVariant.SECONDARY,
                         icon = AppIcons.Copy
                     )
@@ -377,6 +391,10 @@ private fun GeneratorSelectOption(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable {
+                val nextIndex = (options.indexOf(value).takeIf { it >= 0 } ?: 0) + 1
+                onSelect(options[nextIndex % options.size])
+            }
             .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -414,4 +432,29 @@ private fun calculatePasswordStrength(password: String): Int {
     if (password.any { it.isDigit() }) score++
     if (password.any { !it.isLetterOrDigit() }) score++
     return score
+}
+
+private fun String.byteLength(): Int = when {
+    contains("16 字节") -> 16
+    else -> 32
+}
+
+private fun ByteArray.toHexString(): String =
+    joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
+
+private fun ByteArray.toBase64(): String {
+    val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    val output = StringBuilder(((size + 2) / 3) * 4)
+    var index = 0
+    while (index < size) {
+        val b0 = this[index++].toInt() and 0xFF
+        val b1 = if (index < size) this[index++].toInt() and 0xFF else -1
+        val b2 = if (index < size) this[index++].toInt() and 0xFF else -1
+
+        output.append(alphabet[b0 shr 2])
+        output.append(alphabet[((b0 and 0x03) shl 4) or (if (b1 >= 0) b1 shr 4 else 0)])
+        output.append(if (b1 >= 0) alphabet[((b1 and 0x0F) shl 2) or (if (b2 >= 0) b2 shr 6 else 0)] else '=')
+        output.append(if (b2 >= 0) alphabet[b2 and 0x3F] else '=')
+    }
+    return output.toString()
 }

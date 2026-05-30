@@ -2,10 +2,12 @@ package com.passwordmanager.presentation.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -25,6 +27,8 @@ object AppIcons {
     val Close = Icons.Default.Close
     val Delete = Icons.Default.Delete
     val Edit = Icons.Default.Edit
+    val Backspace = Icons.AutoMirrored.Filled.Backspace
+    val Fingerprint = Icons.Default.Fingerprint
     val Lock = Icons.Default.Lock
     val Search = Icons.Default.Search
     val Settings = Icons.Default.Settings

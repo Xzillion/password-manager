@@ -71,7 +71,7 @@ class PasswordGeneratorUseCase {
     private fun generateRandomSalt(): String {
         val bytes = ByteArray(16)
         Random.nextBytes(bytes)
-        return bytes.joinToString("") { "%02x".format(it) }
+        return bytes.joinToString("") { it.toString(16).padStart(2, '0') }
     }
 
     private fun currentTimeMillis(): Long {

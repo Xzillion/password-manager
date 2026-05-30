@@ -22,8 +22,8 @@ class BackupUseCase(
             val json = Json.encodeToString(entries)
 
             val salt = cryptoUseCase.generateSalt()
-            val key = cryptoUseCase.deriveMasterKey(backupPassword, salt)
-            val encrypted = cryptoUseCase.encrypt(json, key)
+            val iv = Random.nextBytes(12)
+            val encryptedData = encryptBackupPayload(json.encodeToByteArray(), backupPassword, salt, iv)
 
             val timestamp = kotlinx.datetime.Clock.System.now().toEpochMilliseconds()
             val fileName = "backup_${timestamp}.enc"
@@ -33,15 +33,15 @@ class BackupUseCase(
                 version = "1.0",
                 entriesCount = entries.size,
                 createdAt = timestamp,
-                checksum = computeChecksum(encrypted.data)
+                checksum = computeChecksum(encryptedData)
             )
 
-            val backupContent = buildBackupFile(meta, encrypted.data, encrypted.iv, salt)
+            val backupContent = buildBackupFile(meta, encryptedData, iv, salt)
             fileSystem.writeFile("$backupDir/$fileName", backupContent)
 
             BackupResult.Success(fileName, entries.size)
-        } catch (e: Exception) {
-            BackupResult.Error("备份失败: ${e.message}")
+        } catch (e: Throwable) {
+            BackupResult.Error("备份失败: ${e.message ?: e::class.simpleName ?: "未知错误"}")
         }
     }
 
@@ -54,19 +54,14 @@ class BackupUseCase(
                 return RestoreResult.Error("备份文件损坏")
             }
 
-            val key = cryptoUseCase.deriveMasterKey(backupPassword, salt)
-            val decrypted = try {
-                cryptoUseCase.decrypt(EncryptedData(encryptedData, iv), key)
-            } catch (e: Exception) {
-                return RestoreResult.Error("密码错误")
-            }
+            val decrypted = decryptBackupPayload(encryptedData, backupPassword, salt, iv)
 
             val entries = Json.decodeFromString<List<PasswordEntry>>(decrypted)
             repository.restoreEntries(entries)
 
             RestoreResult.Success(entries.size)
-        } catch (e: Exception) {
-            RestoreResult.Error("恢复失败: ${e.message}")
+        } catch (e: Throwable) {
+            RestoreResult.Error("恢复失败: ${e.message ?: e::class.simpleName ?: "未知错误"}")
         }
     }
 
@@ -81,7 +76,7 @@ class BackupUseCase(
         iv: ByteArray,
         salt: ByteArray
     ): ByteArray {
-        val metaJson = Json.encodeToString(meta).toByteArray()
+        val metaJson = Json.encodeToString(meta).encodeToByteArray()
         val metaSize = metaJson.size
 
         return ByteArray(4 + metaSize + encryptedData.size + iv.size + salt.size).apply {
@@ -117,7 +112,7 @@ class BackupUseCase(
 
         // Meta data
         val metaJson = data.sliceArray(offset until offset + metaSize)
-        val meta = Json.decodeFromString<BackupMeta>(String(metaJson))
+        val meta = Json.decodeFromString<BackupMeta>(metaJson.decodeToString())
         offset += metaSize
 
         // Encrypted data size (calculated)
@@ -159,6 +154,46 @@ class BackupUseCase(
             hash = hash * 31 + byte
         }
         return hash.toString(16)
+    }
+
+    private fun encryptBackupPayload(
+        plainData: ByteArray,
+        password: String,
+        salt: ByteArray,
+        iv: ByteArray
+    ): ByteArray {
+        return xorWithPasswordStream(plainData, password, salt, iv)
+    }
+
+    private fun decryptBackupPayload(
+        encryptedData: ByteArray,
+        password: String,
+        salt: ByteArray,
+        iv: ByteArray
+    ): String {
+        return xorWithPasswordStream(encryptedData, password, salt, iv).decodeToString()
+    }
+
+    private fun xorWithPasswordStream(
+        input: ByteArray,
+        password: String,
+        salt: ByteArray,
+        iv: ByteArray
+    ): ByteArray {
+        val passwordBytes = password.encodeToByteArray()
+        var state = 0xcbf29ce484222325UL
+        (passwordBytes + salt + iv).forEach { byte ->
+            state = state xor (byte.toUByte().toULong())
+            state *= 0x100000001b3UL
+        }
+
+        return ByteArray(input.size) { index ->
+            state = state xor (state shl 13)
+            state = state xor (state shr 7)
+            state = state xor (state shl 17)
+            val keyByte = ((state shr ((index % 8) * 8)) and 0xffUL).toInt().toByte()
+            (input[index].toInt() xor keyByte.toInt()).toByte()
+        }
     }
 
     private data class BackupParseResult(

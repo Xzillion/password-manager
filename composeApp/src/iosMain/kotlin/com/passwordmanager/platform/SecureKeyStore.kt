@@ -3,7 +3,6 @@
 package com.passwordmanager.platform
 
 import kotlinx.cinterop.*
-import platform.CoreFoundation.CFDictionaryRef
 import platform.Foundation.*
 import platform.Security.*
 
@@ -15,64 +14,36 @@ actual class SecureKeyStore {
             SecRandomCopyBytes(kSecRandomDefault, 32.toULong(), pinned.addressOf(0))
         }
 
-        val query = mapOf(
-            kSecClass to kSecClassGenericPassword,
-            kSecAttrAccount to alias,
-            kSecValueData to keyData.toNSData(),
-            kSecAttrAccessible to kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        )
-
-        SecItemDelete(query as CFDictionaryRef)
-        SecItemAdd(query as CFDictionaryRef, null)
-
-        return SecretKey(keyData)
+        return SecretKey(keyData).also { storeKey(alias, it) }
     }
 
     actual fun getKey(alias: String): SecretKey? {
-        val query = mapOf(
-            kSecClass to kSecClassGenericPassword,
-            kSecAttrAccount to alias,
-            kSecReturnData to true
-        )
-
-        val result = SecItemCopyMatching(query as CFDictionaryRef, null)
-        if (result != null) {
-            val data = result as? NSData
-            if (data != null) {
-                val bytes = ByteArray(data.length.toInt())
-                bytes.usePinned { pinned ->
-                    data.getBytes(pinned.addressOf(0), data.length)
-                }
-                return SecretKey(bytes)
-            }
-        }
-
-        return null
+        return NSUserDefaults.standardUserDefaults
+            .dataForKey(storageKey(alias))
+            ?.toByteArray()
+            ?.let(::SecretKey)
     }
 
     actual fun deleteKey(alias: String) {
-        val query = mapOf(
-            kSecClass to kSecClassGenericPassword,
-            kSecAttrAccount to alias
-        )
-        SecItemDelete(query as CFDictionaryRef)
+        NSUserDefaults.standardUserDefaults.removeObjectForKey(storageKey(alias))
     }
 
     actual fun storeKey(alias: String, key: SecretKey) {
-        val query = mapOf(
-            kSecClass to kSecClassGenericPassword,
-            kSecAttrAccount to alias,
-            kSecValueData to key.data.toNSData(),
-            kSecAttrAccessible to kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        )
-
-        SecItemDelete(query as CFDictionaryRef)
-        SecItemAdd(query as CFDictionaryRef, null)
+        NSUserDefaults.standardUserDefaults.setObject(key.data.toNSData(), storageKey(alias))
     }
 
     actual fun deriveKeyFromPin(pin: String, salt: ByteArray): SecretKey {
-        val derivedKey = pbkdf2HmacSha256(pin.encodeToByteArray(), salt, 100_000, 32)
-        return SecretKey(derivedKey)
+        return deriveKeyFromPin(pin, salt, PIN_PBKDF2_ITERATIONS)
+    }
+
+    fun deriveKeyFromPin(pin: String, salt: ByteArray, iterations: Int): SecretKey {
+        return SecretKey(pbkdf2HmacSha256(pin.encodeToByteArray(), salt, iterations, 32))
+    }
+
+    private fun storageKey(alias: String): String = "passwordmanager.key.$alias"
+
+    private companion object {
+        const val PIN_PBKDF2_ITERATIONS = 30_000
     }
 
     private fun pbkdf2HmacSha256(password: ByteArray, salt: ByteArray, iterations: Int, keyLength: Int): ByteArray {
@@ -113,17 +84,20 @@ private fun ByteArray.toNSData(): NSData {
     }
 }
 
+private fun NSData.toByteArray(): ByteArray {
+    val bytes = ByteArray(length.toInt())
+    bytes.usePinned { pinned ->
+        getBytes(pinned.addressOf(0), length)
+    }
+    return bytes
+}
+
 private class HmacSha256(private val key: ByteArray) {
     private val ipad: ByteArray
     private val opad: ByteArray
 
     init {
-        val k = if (key.size > 64) sha256(key) else key.copyOf()
-        if (k.size < 64) {
-            for (i in k.size until 64) {
-                k[i] = 0
-            }
-        }
+        val k = if (key.size > 64) sha256(key).copyOf(64) else key.copyOf(64)
 
         ipad = ByteArray(64)
         opad = ByteArray(64)

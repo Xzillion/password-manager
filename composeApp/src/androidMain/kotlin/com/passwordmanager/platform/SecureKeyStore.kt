@@ -4,6 +4,9 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import java.security.KeyStore
 import javax.crypto.KeyGenerator
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
+import javax.crypto.spec.SecretKeySpec
 
 actual class SecureKeyStore {
 
@@ -39,5 +42,14 @@ actual class SecureKeyStore {
     actual fun storeKey(alias: String, key: SecretKey) {
         val entry = KeyStore.SecretKeyEntry(key.key)
         keyStore.setEntry(alias, entry, null)
+    }
+
+    actual fun deriveKeyFromPin(pin: String, salt: ByteArray): SecretKey {
+        val factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+        val spec = PBEKeySpec(pin.toCharArray(), salt, 100_000, 256)
+        val tmp = factory.generateSecret(spec)
+        val keyBytes = ByteArray(32)
+        System.arraycopy(tmp.encoded, 0, keyBytes, 0, 32)
+        return SecretKey(SecretKeySpec(keyBytes, "AES"))
     }
 }

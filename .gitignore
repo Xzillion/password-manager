@@ -1,16 +1,45 @@
 .iml
-.gradle
-.idea
+.idea/
+.fleet/
 .DS_Store
-build
-captures
-.externalNativeBuild
-.cxx
+
+# Local machine config
 local.properties
-xcuserdata
-.fleet
-.kotlin
-log/app
+
+# Gradle / Kotlin / Android build outputs
+.gradle/
+.kotlin/
+build/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.jar
+*.hprof
+
+# Node dependencies / generated package output
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Logs
+log/app/
+*.log
+
+# Xcode / Apple local state
+xcuserdata/
+*.xcuserstate
+DerivedData/
+*.moved-aside
+*.xcworkspace/xcuserdata/
+
 # 所有子目录的oh-package-lock.json5都一起ignore掉
 **/oh-package-lock.json5
 **/Build.kt

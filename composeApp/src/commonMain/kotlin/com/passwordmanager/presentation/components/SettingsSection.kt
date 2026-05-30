@@ -31,7 +31,7 @@ fun SettingsSection(
 ) {
     val colors = AppThemeColors.current
 
-    Column(modifier = modifier.padding(bottom = 28.dp)) {
+    Column(modifier = modifier.padding(bottom = 20.dp)) {
         Text(
             text = title,
             style = MaterialTheme.typography.labelSmall,
@@ -64,7 +64,7 @@ fun SettingsItem(
         modifier = modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -126,7 +126,7 @@ fun SettingsItemWithButton(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {

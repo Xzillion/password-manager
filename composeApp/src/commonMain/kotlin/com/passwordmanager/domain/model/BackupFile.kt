@@ -1,5 +1,7 @@
 package com.passwordmanager.domain.model
 
+import kotlinx.serialization.Serializable
+
 data class BackupFile(
     val fileName: String,
     val encryptedData: ByteArray,
@@ -17,6 +19,7 @@ data class BackupFile(
     override fun hashCode(): Int = fileName.hashCode()
 }
 
+@Serializable
 data class BackupMeta(
     val version: String,
     val entriesCount: Int,

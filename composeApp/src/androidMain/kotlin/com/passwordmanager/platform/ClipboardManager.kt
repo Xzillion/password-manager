@@ -2,6 +2,7 @@ package com.passwordmanager.platform
 
 import android.content.ClipData
 import android.content.Context
+import org.koin.core.context.GlobalContext
 
 actual class ClipboardManager(private val context: Context) {
     private val clipboardManager = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
@@ -20,6 +21,6 @@ actual class ClipboardManager(private val context: Context) {
 }
 
 actual fun createClipboardManager(): ClipboardManager {
-    // This will be initialized with proper context in the Android entry point
-    throw IllegalStateException("ClipboardManager must be initialized with context on Android")
+    val context = GlobalContext.get().get<Context>()
+    return ClipboardManager(context)
 }
