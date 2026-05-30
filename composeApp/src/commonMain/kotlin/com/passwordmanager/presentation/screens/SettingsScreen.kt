@@ -1,7 +1,12 @@
 package com.passwordmanager.presentation.screens
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -10,13 +15,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -27,20 +41,30 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.passwordmanager.domain.model.AuthState
 import com.passwordmanager.domain.model.CategoryDefaults
 import com.passwordmanager.domain.model.CategoryDefinition
 import com.passwordmanager.domain.usecase.AuthenticateUseCase
+import com.passwordmanager.platform.platformNavigationBarPadding
+import com.passwordmanager.platform.platformStatusBarPadding
 import com.passwordmanager.presentation.components.AnimatedDialog
 import com.passwordmanager.presentation.components.AppButton
+import com.passwordmanager.presentation.components.AppFloatingActionButton
+import com.passwordmanager.presentation.components.AppIcons
 import com.passwordmanager.presentation.components.ButtonVariant
 import com.passwordmanager.presentation.components.ConfirmDialog
 import com.passwordmanager.presentation.components.SettingsItem
@@ -53,6 +77,7 @@ import com.passwordmanager.presentation.theme.AppThemeColors
 import com.passwordmanager.presentation.theme.toComposeColor
 import androidx.compose.foundation.shape.RoundedCornerShape
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(
@@ -69,10 +94,7 @@ fun SettingsScreen(
     onImportBackup: suspend (filePath: String, backupPassword: String) -> String = { _, _ -> "" },
     onRotateKeys: suspend () -> Int = { 0 },
     onDestroyData: suspend () -> Int = { 0 },
-    categories: List<CategoryDefinition> = CategoryDefaults.definitions,
-    onAddCategory: suspend (name: String, icon: String) -> Unit = { _, _ -> },
-    onUpdateCategory: suspend (id: String, name: String, icon: String) -> Unit = { _, _, _ -> },
-    onDeleteCategory: suspend (id: String) -> Unit = {},
+    onOpenCategoryManager: () -> Unit = {},
     onLogout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -86,10 +108,6 @@ fun SettingsScreen(
     var showImportDialog by remember { mutableStateOf(false) }
     var showRotateConfirm by remember { mutableStateOf(false) }
     var showDestroyConfirm by remember { mutableStateOf(false) }
-    var showCategoryManager by remember { mutableStateOf(false) }
-    var showCategoryEditor by remember { mutableStateOf(false) }
-    var editingCategory by remember { mutableStateOf<CategoryDefinition?>(null) }
-    var deletingCategory by remember { mutableStateOf<CategoryDefinition?>(null) }
 
     LaunchedEffect(Unit) {
         biometricAvailable = authUseCase.isBiometricAvailable()
@@ -106,155 +124,155 @@ fun SettingsScreen(
             bottom = if (isDesktop) 32.dp else 96.dp
         )
     ) {
-        // Appearance
-        item {
-            SettingsSection(title = "外观") {
-                SettingsItemWithToggle(
-                    title = "深色模式",
-                    description = "切换深色 / 浅色主题",
-                    checked = isDarkTheme,
-                    onCheckedChange = { onThemeChange(it) }
-                )
+            // Appearance
+            item {
+                SettingsSection(title = "外观") {
+                    SettingsItemWithToggle(
+                        title = "深色模式",
+                        description = "切换深色 / 浅色主题",
+                        checked = isDarkTheme,
+                        onCheckedChange = { onThemeChange(it) }
+                    )
+                }
             }
-        }
 
-        // Login settings
-        item {
-            SettingsSection(title = "登录设置") {
-                SettingsItemWithToggle(
-                    title = "生物识别解锁",
-                    description = "使用指纹或 Face ID 快速解锁应用",
-                    checked = biometricEnabled,
-                    onCheckedChange = { enabled ->
-                        scope.launch {
-                            if (enabled) {
-                                if (!biometricAvailable) {
-                                    onMessage("当前设备不支持生物识别")
-                                } else {
-                                    val result = authUseCase.authenticateWithBiometric()
-                                    if (result is AuthState.Authenticated) {
-                                        authUseCase.setBiometricEnabled(true)
-                                        biometricEnabled = true
-                                        onMessage("生物识别已开启")
+            // Login settings
+            item {
+                SettingsSection(title = "登录设置") {
+                    SettingsItemWithToggle(
+                        title = "生物识别解锁",
+                        description = "使用指纹或 Face ID 快速解锁应用",
+                        checked = biometricEnabled,
+                        onCheckedChange = { enabled ->
+                            scope.launch {
+                                if (enabled) {
+                                    if (!biometricAvailable) {
+                                        onMessage("当前设备不支持生物识别")
                                     } else {
-                                        onMessage("生物识别验证未通过")
+                                        val result = authUseCase.authenticateWithBiometric()
+                                        if (result is AuthState.Authenticated) {
+                                            authUseCase.setBiometricEnabled(true)
+                                            biometricEnabled = true
+                                            onMessage("生物识别已开启")
+                                        } else {
+                                            onMessage("生物识别验证未通过")
+                                        }
                                     }
+                                } else {
+                                    authUseCase.setBiometricEnabled(false)
+                                    biometricEnabled = false
+                                    onMessage("生物识别已关闭")
                                 }
-                            } else {
-                                authUseCase.setBiometricEnabled(false)
-                                biometricEnabled = false
-                                onMessage("生物识别已关闭")
                             }
                         }
-                    }
-                )
-                SettingsItem(
-                    title = "数字 PIN 码",
-                    description = "设置 6 位数字 PIN 码作为备用解锁方式",
-                    trailing = {
-                        AppButton(
-                            text = "修改",
-                            onClick = { showChangePinDialog = true },
-                            variant = ButtonVariant.SECONDARY,
-                            modifier = Modifier.height(34.dp)
-                        )
-                    }
-                )
-                SettingsItemWithValue(
-                    title = "自动锁定",
-                    value = autoLockLabel(autoLockMillis),
-                    onClick = { showAutoLockDialog = true }
-                )
-            }
-        }
-
-        item {
-            SettingsSection(title = "分类管理") {
-                SettingsItemWithButton(
-                    title = "密码分类",
-                    description = "新增、重命名或删除密码分类",
-                    buttonText = "管理",
-                    onClick = { showCategoryManager = true }
-                )
-            }
-        }
-
-        // Key management
-        item {
-            SettingsSection(title = "密钥管理") {
-                SettingsItemWithValue(
-                    title = "当前加密密钥",
-                    value = "••••••••••••••••"
-                )
-                SettingsItemWithButton(
-                    title = "密钥轮换",
-                    description = "生成新密钥并重新加密所有数据",
-                    buttonText = "轮换密钥",
-                    onClick = { showRotateConfirm = true }
-                )
-            }
-        }
-
-        // Data management
-        item {
-            SettingsSection(title = "数据管理") {
-                SettingsItemWithButton(
-                    title = "导出密码",
-                    description = "将所有密码导出为加密文件",
-                    buttonText = "导出",
-                    onClick = { showExportDialog = true }
-                )
-                SettingsItemWithButton(
-                    title = "导入密码",
-                    description = "从加密备份文件恢复密码",
-                    buttonText = "导入",
-                    onClick = { showImportDialog = true }
-                )
-                SettingsItemWithButton(
-                    title = "一键销毁",
-                    description = "永久删除所有密码数据，此操作不可恢复",
-                    buttonText = "销毁",
-                    isDanger = true,
-                    onClick = { showDestroyConfirm = true }
-                )
-            }
-        }
-
-        item {
-            SettingsSection(title = "账户") {
-                SettingsItemWithButton(
-                    title = "退出登录",
-                    description = "返回主密码解锁页面",
-                    buttonText = "退出",
-                    isDanger = true,
-                    onClick = {
-                        scope.launch {
-                            authUseCase.logout()
-                            onLogout()
+                    )
+                    SettingsItem(
+                        title = "数字 PIN 码",
+                        description = "设置 6 位数字 PIN 码作为备用解锁方式",
+                        trailing = {
+                            AppButton(
+                                text = "修改",
+                                onClick = { showChangePinDialog = true },
+                                variant = ButtonVariant.SECONDARY,
+                                modifier = Modifier.height(34.dp)
+                            )
                         }
-                    }
-                )
+                    )
+                    SettingsItemWithValue(
+                        title = "自动锁定",
+                        value = autoLockLabel(autoLockMillis),
+                        onClick = { showAutoLockDialog = true }
+                    )
+                }
             }
-        }
 
-        // About
-        item {
-            SettingsSection(title = "关于") {
-                SettingsItemWithValue(title = "版本", value = "v1.0.0 (Build 247)")
-                SettingsItemWithValue(title = "技术栈", value = "Kotlin Multiplatform")
-                SettingsItem(
-                    title = "支持平台",
-                    trailing = {
-                        Text(
-                            text = "Android · iOS · Desktop",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.fg3
-                        )
-                    }
-                )
+            item {
+                SettingsSection(title = "分类管理") {
+                    SettingsItemWithButton(
+                        title = "密码分类",
+                        description = "新增、重命名、删除或拖拽排序密码分类",
+                        buttonText = "管理",
+                        onClick = onOpenCategoryManager
+                    )
+                }
+            }
+
+            // Key management
+            item {
+                SettingsSection(title = "密钥管理") {
+                    SettingsItemWithValue(
+                        title = "当前加密密钥",
+                        value = "••••••••••••••••"
+                    )
+                    SettingsItemWithButton(
+                        title = "密钥轮换",
+                        description = "生成新密钥并重新加密所有数据",
+                        buttonText = "轮换密钥",
+                        onClick = { showRotateConfirm = true }
+                    )
+                }
+            }
+
+            // Data management
+            item {
+                SettingsSection(title = "数据管理") {
+                    SettingsItemWithButton(
+                        title = "导出密码",
+                        description = "将所有密码导出为加密文件",
+                        buttonText = "导出",
+                        onClick = { showExportDialog = true }
+                    )
+                    SettingsItemWithButton(
+                        title = "导入密码",
+                        description = "从加密备份文件恢复密码",
+                        buttonText = "导入",
+                        onClick = { showImportDialog = true }
+                    )
+                    SettingsItemWithButton(
+                        title = "一键销毁",
+                        description = "永久删除所有密码数据，此操作不可恢复",
+                        buttonText = "销毁",
+                        isDanger = true,
+                        onClick = { showDestroyConfirm = true }
+                    )
+                }
+            }
+
+            item {
+                SettingsSection(title = "账户") {
+                    SettingsItemWithButton(
+                        title = "退出登录",
+                        description = "返回主密码解锁页面",
+                        buttonText = "退出",
+                        isDanger = true,
+                        onClick = {
+                            scope.launch {
+                                authUseCase.logout()
+                                onLogout()
+                            }
+                        }
+                    )
+                }
+            }
+
+            // About
+            item {
+                SettingsSection(title = "关于") {
+                    SettingsItemWithValue(title = "版本", value = "v1.0.0 (Build 247)")
+                    SettingsItemWithValue(title = "技术栈", value = "Kotlin Multiplatform")
+                    SettingsItem(
+                        title = "支持平台",
+                        trailing = {
+                            Text(
+                                text = "Android · iOS · Desktop",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.fg3
+                            )
+                        }
+                    )
+                }
             }
         }
-    }
 
     if (showChangePinDialog) {
         ChangePinDialog(
@@ -350,162 +368,482 @@ fun SettingsScreen(
         )
     }
 
-    if (showCategoryManager) {
-        CategoryManagerDialog(
-            categories = categories,
-            onAdd = {
-                editingCategory = null
-                showCategoryEditor = true
-            },
-            onEdit = {
-                editingCategory = it
-                showCategoryEditor = true
-            },
-            onDelete = { deletingCategory = it },
-            onDismiss = { showCategoryManager = false }
-        )
-    }
-
-    if (showCategoryEditor) {
-        val category = editingCategory
-        CategoryEditDialog(
-            title = if (category == null) "新增分类" else "编辑分类",
-            initialName = category?.name.orEmpty(),
-            initialIcon = category?.icon ?: "🏷",
-            onDismiss = { showCategoryEditor = false },
-            onConfirm = { name, icon ->
-                scope.launch {
-                    if (category == null) {
-                        onAddCategory(name, icon)
-                        onMessage("分类已新增")
-                    } else {
-                        onUpdateCategory(category.id, name, icon)
-                        onMessage("分类已更新")
-                    }
-                    showCategoryEditor = false
-                }
-            },
-            onMessage = onMessage
-        )
-    }
-
-    deletingCategory?.let { category ->
-        ConfirmDialog(
-            title = "删除分类",
-            message = "确认删除「${category.name}」？该分类下的密码会移动到「其他」。",
-            confirmText = "删除",
-            isDanger = true,
-            onConfirm = {
-                scope.launch {
-                    onDeleteCategory(category.id)
-                    deletingCategory = null
-                    onMessage("分类已删除")
-                }
-            },
-            onDismiss = { deletingCategory = null }
-        )
-    }
 }
 
 @Composable
-private fun CategoryManagerDialog(
+fun CategoryManagerScreen(
+    isDesktop: Boolean,
     categories: List<CategoryDefinition>,
-    onAdd: () -> Unit,
-    onEdit: (CategoryDefinition) -> Unit,
-    onDelete: (CategoryDefinition) -> Unit,
-    onDismiss: () -> Unit
+    onAddCategory: suspend (name: String, icon: String) -> Unit,
+    onUpdateCategory: suspend (id: String, name: String, icon: String) -> Unit,
+    onDeleteCategory: suspend (id: String) -> Unit,
+    onReorderCategories: suspend (orderedIds: List<String>) -> Unit,
+    onMessage: (String) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val colors = AppThemeColors.current
-    val normalized = remember(categories) { CategoryDefaults.normalize(categories) }
+    val density = LocalDensity.current
+    val reorderStepPx = with(density) { 76.dp.toPx() }
+    val reorderEdgeResistancePx = with(density) { 6.dp.toPx() }
+    val scope = rememberCoroutineScope()
+    var normalized by remember(categories) { mutableStateOf(CategoryDefaults.normalize(categories)) }
+    var showCategoryEditor by remember { mutableStateOf(false) }
+    var editingCategory by remember { mutableStateOf<CategoryDefinition?>(null) }
+    var deletingCategory by remember { mutableStateOf<CategoryDefinition?>(null) }
+    var draggingCategoryId by remember { mutableStateOf<String?>(null) }
+    var dragOffsetPx by remember { mutableStateOf(0f) }
+    var dragMoved by remember { mutableStateOf(false) }
 
-    AnimatedDialog(onDismissRequest = onDismiss) { dismiss, _ ->
+    fun reorderedCategories(fromIndex: Int, toIndex: Int): List<CategoryDefinition>? {
+        if (toIndex !in normalized.indices || fromIndex !in normalized.indices || fromIndex == toIndex) return null
+        return normalized.toMutableList().also { list ->
+            val moved = list.removeAt(fromIndex)
+            list.add(toIndex, moved)
+        }
+    }
+
+    fun persistCategoryOrder(updated: List<CategoryDefinition>) {
+        scope.launch {
+            onReorderCategories(updated.map { it.id })
+            onMessage("分类排序已更新")
+        }
+    }
+
+    fun moveCategory(fromIndex: Int, toIndex: Int) {
+        val updated = reorderedCategories(fromIndex, toIndex) ?: return
+        normalized = updated
+        persistCategoryOrder(updated)
+    }
+
+    fun moveCategoryById(categoryId: String, offset: Int) {
+        val currentIndex = normalized.indexOfFirst { it.id == categoryId }
+        if (currentIndex < 0) return
+        moveCategory(currentIndex, (currentIndex + offset).coerceIn(0, normalized.lastIndex))
+    }
+
+    fun moveCategoryTo(categoryId: String, targetIndex: Int) {
+        val currentIndex = normalized.indexOfFirst { it.id == categoryId }
+        if (currentIndex < 0) return
+        moveCategory(currentIndex, targetIndex.coerceIn(0, normalized.lastIndex))
+    }
+
+    fun moveCategoryDuringDrag(categoryId: String, offset: Int): Boolean {
+        val currentIndex = normalized.indexOfFirst { it.id == categoryId }
+        if (currentIndex < 0) return false
+        val targetIndex = (currentIndex + offset).coerceIn(0, normalized.lastIndex)
+        val updated = reorderedCategories(currentIndex, targetIndex) ?: return false
+        normalized = updated
+        dragMoved = true
+        return true
+    }
+
+    fun startCategoryDrag(categoryId: String) {
+        draggingCategoryId = categoryId
+        dragOffsetPx = 0f
+        dragMoved = false
+    }
+
+    fun updateCategoryDrag(categoryId: String, dragAmount: Float) {
+        if (draggingCategoryId != categoryId) startCategoryDrag(categoryId)
+        dragOffsetPx += dragAmount
+        when {
+            dragOffsetPx >= reorderStepPx -> {
+                if (moveCategoryDuringDrag(categoryId, 1)) {
+                    dragOffsetPx -= reorderStepPx
+                } else {
+                    dragOffsetPx = reorderEdgeResistancePx
+                }
+            }
+            dragOffsetPx <= -reorderStepPx -> {
+                if (moveCategoryDuringDrag(categoryId, -1)) {
+                    dragOffsetPx += reorderStepPx
+                } else {
+                    dragOffsetPx = -reorderEdgeResistancePx
+                }
+            }
+        }
+    }
+
+    fun finishCategoryDrag() {
+        val shouldPersist = dragMoved
+        val updated = normalized
+        draggingCategoryId = null
+        dragOffsetPx = 0f
+        dragMoved = false
+        if (shouldPersist) {
+            persistCategoryOrder(updated)
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.bg)
+    ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.bgElevated)
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .fillMaxSize()
+                .platformStatusBarPadding()
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = if (isDesktop) 32.dp else 16.dp,
+                        top = 20.dp,
+                        end = if (isDesktop) 32.dp else 16.dp,
+                        bottom = 12.dp
+                    )
+                    .height(48.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.surface)
+                        .clickable(onClick = onBack),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = AppIcons.ArrowBack,
+                        contentDescription = "返回",
+                        tint = colors.fg2,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
                 Text(
                     text = "分类管理",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = colors.fg,
-                    modifier = Modifier.weight(1f)
-                )
-                AppButton(
-                    text = "新增",
-                    onClick = onAdd,
-                    modifier = Modifier.height(34.dp)
+                    modifier = Modifier.align(Alignment.Center)
                 )
             }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = if (isDesktop) 32.dp else 16.dp,
+                    end = if (isDesktop) 32.dp else 16.dp,
+                    bottom = if (isDesktop) 96.dp else 128.dp
+                ),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                normalized.forEach { category ->
-                    Row(
+                itemsIndexed(
+                    items = normalized,
+                    key = { _, category -> category.id }
+                ) { index, category ->
+                    val isDragging = draggingCategoryId == category.id
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(colors.surface)
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            .animateItem()
+                            .offset {
+                                IntOffset(
+                                    x = 0,
+                                    y = if (isDragging) dragOffsetPx.roundToInt() else 0
+                                )
+                            }
+                            .zIndex(if (isDragging) 1f else 0f)
+                            .shadow(
+                                elevation = if (isDragging) 14.dp else 0.dp,
+                                shape = RoundedCornerShape(14.dp),
+                                clip = false
+                            )
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(category.colorHex.toComposeColor()),
-                            contentAlignment = Alignment.Center
+                        SwipeDeleteCategoryRow(
+                            category = category,
+                            canDelete = category.id != CategoryDefaults.OTHER_ID,
+                            onDeleteRequest = { deletingCategory = category }
                         ) {
-                            Text(category.icon, color = Color.White)
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = category.name,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.fg
+                            CategoryRow(
+                                category = category,
+                                index = index,
+                                lastIndex = normalized.lastIndex,
+                                isDragging = isDragging,
+                                onEdit = {
+                                    editingCategory = category
+                                    showCategoryEditor = true
+                                },
+                                onMoveBy = ::moveCategoryById,
+                                onMoveTo = ::moveCategoryTo,
+                                onDragStart = ::startCategoryDrag,
+                                onDrag = ::updateCategoryDrag,
+                                onDragEnd = ::finishCategoryDrag
                             )
-                            Text(
-                                text = if (category.builtIn) "内置分类" else "自定义分类",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.fg3
-                            )
                         }
-                        AppButton(
-                            text = "编辑",
-                            onClick = { onEdit(category) },
-                            variant = ButtonVariant.SECONDARY,
-                            modifier = Modifier.height(32.dp)
-                        )
-                        AppButton(
-                            text = "删除",
-                            onClick = { onDelete(category) },
-                            variant = ButtonVariant.GHOST,
-                            enabled = category.id != CategoryDefaults.OTHER_ID,
-                            modifier = Modifier.height(32.dp)
-                        )
                     }
                 }
             }
+        }
 
-            AppButton(
-                text = "完成",
-                onClick = dismiss,
-                variant = ButtonVariant.SECONDARY,
-                modifier = Modifier.fillMaxWidth()
+        AppFloatingActionButton(
+            icon = Icons.Default.Add,
+            onClick = {
+                editingCategory = null
+                showCategoryEditor = true
+            },
+            contentDescription = "新增分类",
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .platformNavigationBarPadding()
+                .padding(
+                    end = if (isDesktop) 32.dp else 20.dp,
+                    bottom = if (isDesktop) 32.dp else 24.dp
+                )
+        )
+
+        if (showCategoryEditor) {
+            val category = editingCategory
+            CategoryEditDialog(
+                title = if (category == null) "新增分类" else "编辑分类",
+                initialName = category?.name.orEmpty(),
+                initialIcon = category?.icon.orEmpty(),
+                onDismiss = { showCategoryEditor = false },
+                onConfirm = { name, icon ->
+                    scope.launch {
+                        if (category == null) {
+                            onAddCategory(name, icon)
+                            onMessage("分类已新增")
+                        } else {
+                            onUpdateCategory(category.id, name, icon)
+                            onMessage("分类已更新")
+                        }
+                        showCategoryEditor = false
+                    }
+                },
+                onMessage = onMessage
+            )
+        }
+
+        deletingCategory?.let { category ->
+            ConfirmDialog(
+                title = "删除分类",
+                message = "确认删除「${category.name}」？该分类下的密码会移动到「其他」。",
+                confirmText = "删除",
+                isDanger = true,
+                onConfirm = {
+                    scope.launch {
+                        onDeleteCategory(category.id)
+                        deletingCategory = null
+                        onMessage("分类已删除")
+                    }
+                },
+                onDismiss = { deletingCategory = null }
             )
         }
     }
 }
+
+@Composable
+private fun SwipeDeleteCategoryRow(
+    category: CategoryDefinition,
+    canDelete: Boolean,
+    onDeleteRequest: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    val colors = AppThemeColors.current
+    val density = LocalDensity.current
+    val thresholdPx = with(density) { 96.dp.toPx() }
+    val maxOffsetPx = with(density) { 128.dp.toPx() }
+    var offsetX by remember(category.id) { mutableStateOf(0f) }
+    val animatedOffset by animateFloatAsState(offsetX)
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (canDelete) colors.danger else colors.surface)
+    ) {
+        if (canDelete) {
+            Box(
+                modifier = Modifier.matchParentSize(),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(128.dp)
+                        .clickable {
+                            onDeleteRequest()
+                            offsetX = 0f
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "删除",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = Color.White
+                    )
+                }
+            }
+        }
+        Box(
+            modifier = Modifier
+                .offset { IntOffset(animatedOffset.roundToInt(), 0) }
+                .pointerInput(category.id, canDelete) {
+                    if (canDelete) {
+                        detectHorizontalDragGestures(
+                            onDragEnd = {
+                                offsetX = if (offsetX >= thresholdPx) maxOffsetPx else 0f
+                            },
+                            onDragCancel = { offsetX = 0f },
+                            onHorizontalDrag = { change, dragAmount ->
+                                change.consume()
+                                offsetX = (offsetX + dragAmount).coerceIn(0f, maxOffsetPx)
+                            }
+                        )
+                    }
+                }
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun CategoryRow(
+    category: CategoryDefinition,
+    index: Int,
+    lastIndex: Int,
+    isDragging: Boolean,
+    onEdit: () -> Unit,
+    onMoveBy: (categoryId: String, offset: Int) -> Unit,
+    onMoveTo: (categoryId: String, targetIndex: Int) -> Unit,
+    onDragStart: (categoryId: String) -> Unit,
+    onDrag: (categoryId: String, dragAmount: Float) -> Unit,
+    onDragEnd: () -> Unit
+) {
+    val colors = AppThemeColors.current
+    val latestMoveBy by rememberUpdatedState(onMoveBy)
+    val latestMoveTo by rememberUpdatedState(onMoveTo)
+    val latestDragStart by rememberUpdatedState(onDragStart)
+    val latestDrag by rememberUpdatedState(onDrag)
+    val latestDragEnd by rememberUpdatedState(onDragEnd)
+    val dragState = rememberDraggableState { delta ->
+        latestDrag(category.id, delta)
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (isDragging) colors.bgElevated else colors.surface)
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .width(48.dp)
+                .height(48.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(if (isDragging) colors.accentSubtle else colors.bgElevated)
+                .draggable(
+                    state = dragState,
+                    orientation = Orientation.Vertical,
+                    onDragStarted = { latestDragStart(category.id) },
+                    onDragStopped = { latestDragEnd() },
+                    startDragImmediately = isDragging
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "☰",
+                style = MaterialTheme.typography.titleMedium,
+                color = if (isDragging) colors.accent else colors.fg3
+            )
+        }
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(onClick = onEdit)
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(category.colorHex.toComposeColor()),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(category.icon, color = Color.White)
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = category.name,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.fg
+                )
+                Text(
+                    text = if (category.builtIn) "内置分类" else "自定义分类",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.fg3
+                )
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            CategoryAction(
+                text = "置顶",
+                enabled = index > 0,
+                onClick = { latestMoveTo(category.id, 0) }
+            )
+            CategoryAction(
+                text = "置底",
+                enabled = index < lastIndex,
+                onClick = { latestMoveTo(category.id, lastIndex) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun CategoryAction(
+    text: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    isDanger: Boolean = false
+) {
+    val colors = AppThemeColors.current
+    val textColor = when {
+        !enabled -> colors.fg3
+        isDanger -> colors.danger
+        else -> colors.fg2
+    }
+    val bgColor = if (enabled) colors.bgElevated else colors.surface
+
+    Box(
+        modifier = Modifier
+            .height(30.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(bgColor)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = textColor
+        )
+    }
+}
+
+private const val CATEGORY_NAME_MAX_LENGTH = 10
+private val CATEGORY_ICON_OPTIONS = listOf(
+    "", "🏷", "🔐", "🔑", "🌐",
+    "💼", "🏦", "💳", "💰", "🧾",
+    "📈", "📧", "💬", "👥", "📞",
+    "📁", "🛒", "🎮", "🎬", "🎵",
+    "📚", "🏠", "✈️", "🍔", "🎁",
+    "⭐"
+)
 
 @Composable
 private fun CategoryEditDialog(
@@ -517,7 +855,9 @@ private fun CategoryEditDialog(
     onMessage: (String) -> Unit
 ) {
     var name by remember(initialName) { mutableStateOf(initialName) }
-    var icon by remember(initialIcon) { mutableStateOf(initialIcon) }
+    var icon by remember(initialIcon) {
+        mutableStateOf(initialIcon.takeIf { it in CATEGORY_ICON_OPTIONS }.orEmpty())
+    }
 
     SettingsInputDialog(
         title = title,
@@ -526,13 +866,65 @@ private fun CategoryEditDialog(
         onConfirm = {
             if (name.isBlank()) {
                 onMessage("分类名称不能为空")
+            } else if (name.length > CATEGORY_NAME_MAX_LENGTH) {
+                onMessage("分类名称最多 10 个字符")
             } else {
-                onConfirm(name.trim(), icon.trim().ifBlank { "🏷" })
+                onConfirm(name.trim(), icon)
             }
         }
     ) {
-        DialogTextField(label = "分类名称", value = name, onValueChange = { name = it })
-        DialogTextField(label = "图标", value = icon, onValueChange = { icon = it.take(2) })
+        DialogTextField(
+            label = "分类名称",
+            value = name,
+            onValueChange = { name = it.take(CATEGORY_NAME_MAX_LENGTH) }
+        )
+        CategoryIconPicker(selectedIcon = icon, onSelect = { icon = it })
+    }
+}
+
+@Composable
+private fun CategoryIconPicker(
+    selectedIcon: String,
+    onSelect: (String) -> Unit
+) {
+    val colors = AppThemeColors.current
+
+    Text(
+        text = "图标",
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = colors.fg2
+    )
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(5),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(220.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(CATEGORY_ICON_OPTIONS) { option ->
+            val selected = option == selectedIcon
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (selected) colors.accentSubtle else colors.surface)
+                    .clickable { onSelect(option) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = option.ifBlank { "无" },
+                    style = if (option.isBlank()) {
+                        MaterialTheme.typography.labelMedium
+                    } else {
+                        MaterialTheme.typography.titleMedium
+                    },
+                    fontWeight = if (option.isBlank()) FontWeight.SemiBold else FontWeight.Normal,
+                    color = if (option.isBlank()) colors.fg2 else colors.fg
+                )
+            }
+        }
     }
 }
 

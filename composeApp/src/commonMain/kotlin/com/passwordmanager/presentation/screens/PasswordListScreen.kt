@@ -27,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import com.passwordmanager.domain.model.CategoryDefaults
 import com.passwordmanager.domain.model.CategoryDefinition
 import com.passwordmanager.domain.model.PasswordEntry
-import com.passwordmanager.domain.repository.PasswordRepository
 import com.passwordmanager.presentation.components.AppFloatingActionButton
 import com.passwordmanager.presentation.components.CategoryItem
 import com.passwordmanager.presentation.components.CategoryTabs
@@ -54,13 +52,13 @@ import com.passwordmanager.presentation.components.PasswordCardData
 import com.passwordmanager.presentation.components.SearchBar
 import com.passwordmanager.presentation.theme.AppThemeColors
 import com.passwordmanager.presentation.theme.toComposeColor
-import org.koin.compose.koinInject
 import kotlin.math.roundToInt
 
 @Composable
 fun PasswordListScreen(
     isDesktop: Boolean,
     windowWidth: Dp = 800.dp,
+    entries: List<PasswordEntry> = emptyList(),
     categories: List<CategoryDefinition> = CategoryDefaults.definitions,
     onAddPassword: () -> Unit,
     onPasswordClick: (String) -> Unit,
@@ -70,14 +68,11 @@ fun PasswordListScreen(
     modifier: Modifier = Modifier
 ) {
     val colors = AppThemeColors.current
-    val repository: PasswordRepository = koinInject()
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("all") }
     var starredIds by remember { mutableStateOf(setOf<String>()) }
     var pendingDelete by remember { mutableStateOf<PasswordCardData?>(null) }
 
-    // 从数据库加载数据
-    val entries by repository.observeAllEntries().collectAsState(initial = emptyList())
     val normalizedCategories = remember(categories) { CategoryDefaults.normalize(categories) }
 
     LaunchedEffect(normalizedCategories) {

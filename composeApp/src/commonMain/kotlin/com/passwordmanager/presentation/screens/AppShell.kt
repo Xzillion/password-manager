@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -56,8 +57,12 @@ fun AppShell(
     windowSize: WindowSize,
     isDarkTheme: Boolean = true,
     autoLockMillis: Long = 60_000L,
+    categories: List<CategoryDefinition> = CategoryDefaults.definitions,
+    selectedTab: MainTab = MainTab.PASSWORDS,
+    onSelectedTabChange: (MainTab) -> Unit = {},
     onThemeChange: (Boolean) -> Unit = {},
     onAutoLockChange: (Long) -> Unit = {},
+    onOpenCategoryManager: () -> Unit = {},
     onLogout: () -> Unit,
     onLock: () -> Unit,
     modifier: Modifier = Modifier
@@ -70,20 +75,17 @@ fun AppShell(
     val cryptoUseCase: CryptoUseCase = koinInject()
     val keyStore: SecureKeyStore = koinInject()
 
-    var selectedTab by remember { mutableStateOf(MainTab.PASSWORDS) }
     var showPasswordEditModal by remember { mutableStateOf(false) }
     var selectedPasswordId by remember { mutableStateOf<String?>(null) }
     var selectedPassword by remember { mutableStateOf<PasswordEntry?>(null) }
     var selectedPlainPassword by remember { mutableStateOf("") }
+    val passwordEntriesState: MutableState<List<PasswordEntry>> = remember {
+        mutableStateOf(emptyList())
+    }
     var toastMessage by remember { mutableStateOf<String?>(null) }
-    var categories by remember { mutableStateOf(CategoryDefaults.definitions) }
     var showEditDeleteConfirm by remember { mutableStateOf(false) }
     var lastActivityAt by remember { mutableStateOf(Clock.System.now().toEpochMilliseconds()) }
     val scope = rememberCoroutineScope()
-
-    LaunchedEffect(Unit) {
-        categories = repository.getCategories()
-    }
 
     // 加载选中的密码数据
     LaunchedEffect(selectedPasswordId) {
@@ -95,6 +97,19 @@ fun AppShell(
             selectedPassword = null
             selectedPlainPassword = ""
         }
+    }
+
+    suspend fun refreshPasswordEntries() {
+        passwordEntriesState.value = repository.getAllEntries()
+    }
+
+    fun applySavedPasswordEntry(entry: PasswordEntry) {
+        passwordEntriesState.value = (passwordEntriesState.value.filterNot { it.id == entry.id } + entry)
+            .sortedByDescending { it.updatedAt }
+    }
+
+    LaunchedEffect(Unit) {
+        refreshPasswordEntries()
     }
 
     fun showToast(message: String) {
@@ -132,6 +147,26 @@ fun AppShell(
         }
     }
 
+    fun openNewPasswordEditor() {
+        selectedPasswordId = null
+        selectedPassword = null
+        selectedPlainPassword = ""
+        showEditDeleteConfirm = false
+        showPasswordEditModal = true
+    }
+
+    fun openExistingPasswordEditor(entryId: String) {
+        scope.launch {
+            selectedPasswordId = entryId
+            selectedPassword = repository.getEntryById(entryId)
+            selectedPlainPassword = selectedPassword?.let {
+                decryptPasswordOrBlank(it, cryptoUseCase, keyStore)
+            }.orEmpty()
+            showEditDeleteConfirm = false
+            showPasswordEditModal = true
+        }
+    }
+
     suspend fun savePasswordEntry(
         name: String,
         category: String,
@@ -163,48 +198,13 @@ fun AppShell(
         } else {
             repository.updateEntry(entry)
         }
-    }
-
-    suspend fun saveCategories(updated: List<CategoryDefinition>) {
-        val normalized = CategoryDefaults.normalize(updated)
-        repository.saveCategories(normalized)
-        categories = normalized
-    }
-
-    suspend fun addCategory(name: String, icon: String) {
-        val now = kotlinx.datetime.Clock.System.now().toEpochMilliseconds()
-        val palette = listOf(0xFF14B8A6, 0xFF8B5CF6, 0xFFEF4444, 0xFF06B6D4, 0xFF84CC16)
-        val category = CategoryDefinition(
-            id = "CUSTOM_${now}_${Random.nextInt(1000, 9999)}",
-            name = name.trim(),
-            icon = icon.trim().ifBlank { "🏷" },
-            colorHex = palette[categories.size % palette.size],
-            builtIn = false
-        )
-        saveCategories(categories + category)
-    }
-
-    suspend fun updateCategory(categoryId: String, name: String, icon: String) {
-        saveCategories(
-            categories.map {
-                if (it.id == categoryId) {
-                    it.copy(name = name.trim(), icon = icon.trim().ifBlank { it.icon })
-                } else {
-                    it
-                }
-            }
-        )
-    }
-
-    suspend fun deleteCategory(categoryId: String) {
-        if (categoryId == CategoryDefaults.OTHER_ID) return
-        repository.moveEntriesCategory(categoryId, CategoryDefaults.OTHER_ID)
-        saveCategories(categories.filterNot { it.id == categoryId })
+        applySavedPasswordEntry(entry)
     }
 
     fun deletePassword(entryId: String) {
         scope.launch {
             repository.deleteEntry(entryId)
+            refreshPasswordEntries()
             if (selectedPasswordId == entryId) {
                 selectedPasswordId = null
                 selectedPassword = null
@@ -229,6 +229,7 @@ fun AppShell(
                 )
             )
         }
+        refreshPasswordEntries()
         selectedPasswordId = null
         return entries.size
     }
@@ -247,7 +248,10 @@ fun AppShell(
 
     suspend fun importPasswords(filePath: String, backupPassword: String): String {
         return when (val result = backupUseCase.restoreBackup(filePath, backupPassword)) {
-            is RestoreResult.Success -> "已导入 ${result.entriesCount} 条密码"
+            is RestoreResult.Success -> {
+                refreshPasswordEntries()
+                "已导入 ${result.entriesCount} 条密码"
+            }
             is RestoreResult.Error -> result.message
         }
     }
@@ -255,6 +259,7 @@ fun AppShell(
     suspend fun destroyAllPasswords(): Int {
         val count = repository.getAllEntries().size
         repository.deleteAllEntries()
+        refreshPasswordEntries()
         selectedPasswordId = null
         showPasswordEditModal = false
         return count
@@ -291,12 +296,7 @@ fun AppShell(
                     items = sidebarItems,
                     selectedId = selectedTab.name.lowercase(),
                     onSelect = { id ->
-                        selectedTab = when (id) {
-                            "passwords" -> MainTab.PASSWORDS
-                            "generator" -> MainTab.GENERATOR
-                            "settings" -> MainTab.SETTINGS
-                            else -> MainTab.PASSWORDS
-                        }
+                        onSelectedTabChange(id.toMainTab())
                     },
                     onLock = onLock
                 )
@@ -307,15 +307,10 @@ fun AppShell(
                         MainTab.PASSWORDS -> PasswordListScreen(
                             isDesktop = true,
                             windowWidth = windowSize.width,
+                            entries = passwordEntriesState.value,
                             categories = categories,
-                            onAddPassword = {
-                                selectedPasswordId = null
-                                showPasswordEditModal = true
-                            },
-                            onPasswordClick = { id ->
-                                selectedPasswordId = id
-                                showPasswordEditModal = true
-                            },
+                            onAddPassword = ::openNewPasswordEditor,
+                            onPasswordClick = ::openExistingPasswordEditor,
                             onCopyUsername = { username -> copyToClipboard(username, "用户名") },
                             onCopyPassword = { id -> copyPasswordToClipboard(id) },
                             onDeletePassword = ::deletePassword
@@ -324,26 +319,23 @@ fun AppShell(
                             isDesktop = true,
                             onCopy = { text -> copyToClipboard(text, "内容") }
                         )
-                    MainTab.SETTINGS -> SettingsScreen(
-                        authUseCase = authUseCase,
-                        isDesktop = true,
-                        isDarkTheme = isDarkTheme,
-                        autoLockMillis = autoLockMillis,
-                        onThemeChange = onThemeChange,
-                        onAutoLockChange = onAutoLockChange,
-                        onMessage = ::showToast,
-                        onChangePin = { oldPin, newPin -> authUseCase.changePin(oldPin, newPin) },
-                        onExportPasswords = ::exportPasswords,
-                        onListBackups = ::listBackupFiles,
-                        onImportBackup = ::importPasswords,
-                        onRotateKeys = ::rotateEntryKeys,
-                        onDestroyData = ::destroyAllPasswords,
-                        categories = categories,
-                        onAddCategory = ::addCategory,
-                        onUpdateCategory = ::updateCategory,
-                        onDeleteCategory = ::deleteCategory,
-                        onLogout = onLogout
-                    )
+                        MainTab.SETTINGS -> SettingsScreen(
+                            authUseCase = authUseCase,
+                            isDesktop = true,
+                            isDarkTheme = isDarkTheme,
+                            autoLockMillis = autoLockMillis,
+                            onThemeChange = onThemeChange,
+                            onAutoLockChange = onAutoLockChange,
+                            onMessage = ::showToast,
+                            onChangePin = { oldPin, newPin -> authUseCase.changePin(oldPin, newPin) },
+                            onExportPasswords = ::exportPasswords,
+                            onListBackups = ::listBackupFiles,
+                            onImportBackup = ::importPasswords,
+                            onRotateKeys = ::rotateEntryKeys,
+                            onDestroyData = ::destroyAllPasswords,
+                            onOpenCategoryManager = onOpenCategoryManager,
+                            onLogout = onLogout
+                        )
                     }
                 }
             }
@@ -360,15 +352,10 @@ fun AppShell(
                         MainTab.PASSWORDS -> PasswordListScreen(
                             isDesktop = false,
                             windowWidth = windowSize.width,
+                            entries = passwordEntriesState.value,
                             categories = categories,
-                            onAddPassword = {
-                                selectedPasswordId = null
-                                showPasswordEditModal = true
-                            },
-                            onPasswordClick = { id ->
-                                selectedPasswordId = id
-                                showPasswordEditModal = true
-                            },
+                            onAddPassword = ::openNewPasswordEditor,
+                            onPasswordClick = ::openExistingPasswordEditor,
                             onCopyUsername = { username -> copyToClipboard(username, "用户名") },
                             onCopyPassword = { id -> copyPasswordToClipboard(id) },
                             onDeletePassword = ::deletePassword
@@ -377,26 +364,23 @@ fun AppShell(
                             isDesktop = false,
                             onCopy = { text -> copyToClipboard(text, "内容") }
                         )
-                    MainTab.SETTINGS -> SettingsScreen(
-                        authUseCase = authUseCase,
-                        isDesktop = false,
-                        isDarkTheme = isDarkTheme,
-                        autoLockMillis = autoLockMillis,
-                        onThemeChange = onThemeChange,
-                        onAutoLockChange = onAutoLockChange,
-                        onMessage = ::showToast,
-                        onChangePin = { oldPin, newPin -> authUseCase.changePin(oldPin, newPin) },
-                        onExportPasswords = ::exportPasswords,
-                        onListBackups = ::listBackupFiles,
-                        onImportBackup = ::importPasswords,
-                        onRotateKeys = ::rotateEntryKeys,
-                        onDestroyData = ::destroyAllPasswords,
-                        categories = categories,
-                        onAddCategory = ::addCategory,
-                        onUpdateCategory = ::updateCategory,
-                        onDeleteCategory = ::deleteCategory,
-                        onLogout = onLogout
-                    )
+                        MainTab.SETTINGS -> SettingsScreen(
+                            authUseCase = authUseCase,
+                            isDesktop = false,
+                            isDarkTheme = isDarkTheme,
+                            autoLockMillis = autoLockMillis,
+                            onThemeChange = onThemeChange,
+                            onAutoLockChange = onAutoLockChange,
+                            onMessage = ::showToast,
+                            onChangePin = { oldPin, newPin -> authUseCase.changePin(oldPin, newPin) },
+                            onExportPasswords = ::exportPasswords,
+                            onListBackups = ::listBackupFiles,
+                            onImportBackup = ::importPasswords,
+                            onRotateKeys = ::rotateEntryKeys,
+                            onDestroyData = ::destroyAllPasswords,
+                            onOpenCategoryManager = onOpenCategoryManager,
+                            onLogout = onLogout
+                        )
                     }
                 }
 
@@ -404,12 +388,7 @@ fun AppShell(
                     items = bottomNavItems,
                     selectedId = selectedTab.name.lowercase(),
                     onSelect = { id ->
-                        selectedTab = when (id) {
-                            "passwords" -> MainTab.PASSWORDS
-                            "generator" -> MainTab.GENERATOR
-                            "settings" -> MainTab.SETTINGS
-                            else -> MainTab.PASSWORDS
-                        }
+                        onSelectedTabChange(id.toMainTab())
                     }
                 )
             }
@@ -469,6 +448,15 @@ fun AppShell(
                 modifier = Modifier.fillMaxSize()
             )
         }
+    }
+}
+
+private fun String.toMainTab(): MainTab {
+    return when (this) {
+        "passwords" -> MainTab.PASSWORDS
+        "generator" -> MainTab.GENERATOR
+        "settings" -> MainTab.SETTINGS
+        else -> MainTab.PASSWORDS
     }
 }
 

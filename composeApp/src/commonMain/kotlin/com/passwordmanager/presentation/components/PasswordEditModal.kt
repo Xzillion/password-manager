@@ -3,6 +3,7 @@ package com.passwordmanager.presentation.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,10 +12,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import com.passwordmanager.platform.platformImePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -35,6 +39,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.OffsetMapping
@@ -73,6 +80,13 @@ fun PasswordEditModal(
     var password by remember { mutableStateOf(initialPassword) }
     var notes by remember { mutableStateOf(initialNotes) }
     var passwordVisible by remember { mutableStateOf(false) }
+    var showValidationErrors by remember { mutableStateOf(false) }
+
+    val normalizedCategories = remember(categories) { CategoryDefaults.normalize(categories) }
+    val nameError = showValidationErrors && name.isBlank()
+    val usernameError = showValidationErrors && username.isBlank()
+    val passwordError = showValidationErrors && password.isBlank()
+    val categoryError = showValidationErrors && normalizedCategories.none { it.id == category }
 
     LaunchedEffect(initialName, initialCategory, initialPlatform, initialUrl, initialUsername, initialPassword, initialNotes) {
         name = initialName
@@ -82,10 +96,24 @@ fun PasswordEditModal(
         username = initialUsername
         password = initialPassword
         notes = initialNotes
+        showValidationErrors = false
     }
 
-    fun save() {
-        onSave(name, category, platform, url, username, password, notes)
+    fun save(finishWith: (() -> Unit) -> Unit) {
+        showValidationErrors = true
+        if (name.isBlank() || username.isBlank() || password.isBlank() || normalizedCategories.none { it.id == category }) {
+            return
+        }
+        val savedName = name.trim()
+        val savedCategory = category
+        val savedPlatform = platform.trim()
+        val savedUrl = url.trim()
+        val savedUsername = username.trim()
+        val savedPassword = password
+        val savedNotes = notes.trim()
+        finishWith {
+            onSave(savedName, savedCategory, savedPlatform, savedUrl, savedUsername, savedPassword, savedNotes)
+        }
     }
 
     AnimatedDialog(
@@ -139,12 +167,14 @@ fun PasswordEditModal(
                             onValueChange = { name = it },
                             label = "名称",
                             placeholder = "如：Google",
+                            errorText = if (nameError) "请输入名称" else null,
                             modifier = Modifier.weight(1f)
                         )
                         CategoryDropdown(
                             selected = category,
-                            categories = categories,
+                            categories = normalizedCategories,
                             onSelect = { category = it },
+                            errorText = if (categoryError) "请选择分类" else null,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -173,6 +203,7 @@ fun PasswordEditModal(
                         onValueChange = { username = it },
                         label = "用户名 / 邮箱",
                         placeholder = "输入用户名或邮箱",
+                        errorText = if (usernameError) "请输入用户名" else null,
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -192,6 +223,7 @@ fun PasswordEditModal(
                                 placeholder = "输入密码",
                                 isPassword = true,
                                 passwordVisible = passwordVisible,
+                                errorText = if (passwordError) "请输入密码" else null,
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Row(
@@ -267,7 +299,7 @@ fun PasswordEditModal(
                     )
                     AppButton(
                         text = "保存",
-                        onClick = { finishWith(::save) }
+                        onClick = { save(finishWith) }
                     )
                 }
             }
@@ -285,7 +317,8 @@ private fun AppTextField(
     isPassword: Boolean = false,
     passwordVisible: Boolean = false,
     singleLine: Boolean = true,
-    minLines: Int = 1
+    minLines: Int = 1,
+    errorText: String? = null
 ) {
     val colors = AppThemeColors.current
 
@@ -307,10 +340,14 @@ private fun AppTextField(
             shape = RoundedCornerShape(12.dp),
             singleLine = singleLine,
             minLines = minLines,
+            isError = errorText != null,
             visualTransformation = if (isPassword && !passwordVisible) PasswordMaskTransformation else VisualTransformation.None,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = colors.accent,
                 unfocusedBorderColor = colors.border,
+                errorBorderColor = colors.danger,
+                errorContainerColor = colors.surface,
+                errorCursorColor = colors.danger,
                 focusedContainerColor = colors.surface,
                 unfocusedContainerColor = colors.surface,
                 cursorColor = colors.accent,
@@ -318,6 +355,14 @@ private fun AppTextField(
                 unfocusedTextColor = colors.fg,
             )
         )
+        if (errorText != null) {
+            Text(
+                text = errorText,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.danger,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
     }
 }
 
@@ -335,6 +380,7 @@ private fun CategoryDropdown(
     selected: String,
     categories: List<CategoryDefinition>,
     onSelect: (String) -> Unit,
+    errorText: String? = null,
     modifier: Modifier = Modifier
 ) {
     val colors = AppThemeColors.current
@@ -358,7 +404,7 @@ private fun CategoryDropdown(
                     .height(58.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(colors.surface)
-                    .border(1.dp, colors.border, RoundedCornerShape(12.dp))
+                    .border(1.dp, if (errorText != null) colors.danger else colors.border, RoundedCornerShape(12.dp))
                     .clickable { showSheet = true },
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -384,6 +430,14 @@ private fun CategoryDropdown(
                 )
             }
         }
+        if (errorText != null) {
+            Text(
+                text = errorText,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.danger,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
     }
 
     if (showSheet) {
@@ -407,11 +461,12 @@ private fun CategoryPickerBottomSheet(
     onDismiss: () -> Unit
 ) {
     val colors = AppThemeColors.current
+    val sheetInteractionSource = remember { MutableInteractionSource() }
 
     AnimatedBottomSheetDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) { dismiss, finishWith ->
+    ) { dismiss, _ ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -424,7 +479,11 @@ private fun CategoryPickerBottomSheet(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                     .background(colors.bgElevated)
-                    .clickable(enabled = false) {}
+                    .clickable(
+                        interactionSource = sheetInteractionSource,
+                        indication = null,
+                        onClick = {}
+                    )
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -443,35 +502,49 @@ private fun CategoryPickerBottomSheet(
                     color = colors.fg,
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
-                categories.forEach { category ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(if (category.id == selected) colors.accentSubtle else colors.surface)
-                            .clickable { finishWith { onSelect(category.id) } }
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Box(
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 420.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(categories, key = { it.id }) { category ->
+                        Row(
                             modifier = Modifier
-                                .size(32.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(category.colorHex.toComposeColor()),
-                            contentAlignment = Alignment.Center
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(if (category.id == selected) colors.accentSubtle else colors.surface)
+                                .semantics {
+                                    contentDescription = "选择分类 ${category.name}"
+                                    onClick {
+                                        onSelect(category.id)
+                                        true
+                                    }
+                                }
+                                .clickable { onSelect(category.id) }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text(category.icon, color = Color.White)
-                        }
-                        Text(
-                            text = category.name,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = if (category.id == selected) FontWeight.SemiBold else FontWeight.Normal,
-                            color = colors.fg,
-                            modifier = Modifier.weight(1f)
-                        )
-                        if (category.id == selected) {
-                            Text("已选", style = MaterialTheme.typography.labelSmall, color = colors.accent)
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(category.colorHex.toComposeColor()),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(category.icon, color = Color.White)
+                            }
+                            Text(
+                                text = category.name,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = if (category.id == selected) FontWeight.SemiBold else FontWeight.Normal,
+                                color = colors.fg,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (category.id == selected) {
+                                Text("已选", style = MaterialTheme.typography.labelSmall, color = colors.accent)
+                            }
                         }
                     }
                 }

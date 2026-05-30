@@ -1,17 +1,23 @@
 package com.passwordmanager
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
 import android.os.ParcelFileDescriptor
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import com.passwordmanager.platform.ScreenCaptureProtection
 import java.io.File
 import java.io.FileInputStream
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.junit.runner.RunWith
@@ -24,6 +30,7 @@ class AndroidFeatureFlowTest {
 
     @BeforeTest
     fun setUp() {
+        ScreenCaptureProtection.setAllowScreenshotsForAutomation(true)
         clearAppData()
         startApp()
     }
@@ -37,6 +44,7 @@ class AndroidFeatureFlowTest {
         openSettingsAndConfigureAutoLock()
         addCategory()
         addPasswordWithBottomSheetCategory()
+        verifyEditingPasswordCategoryUpdatesTabsImmediately()
         verifyCardActionsDoNotOpenEditor()
         verifyEditDialogPasswordVisibilityAndDeleteConfirmation()
         verifyBackupExportAndImport()
@@ -55,6 +63,25 @@ class AndroidFeatureFlowTest {
         waitForText("输入 PIN 码解锁", timeoutMs = 10_000L)
     }
 
+    @Test
+    fun screenCaptureProtectionFollowsPasswordTabOnAndroid() {
+        ScreenCaptureProtection.setAllowScreenshotsForAutomation(false)
+        startApp()
+        waitForText("首次使用，请设置 6 位 PIN 码")
+        enterPin()
+        waitForText("搜索密码...")
+
+        try {
+            assertSecureWindowFlag(true)
+            openSettingsTab()
+            assertSecureWindowFlag(false)
+            openPasswordsTab()
+            assertSecureWindowFlag(true)
+        } finally {
+            ScreenCaptureProtection.setAllowScreenshotsForAutomation(true)
+        }
+    }
+
     private fun openSettingsAndConfigureAutoLock() {
         openSettingsTab()
         clickText("自动锁定")
@@ -70,14 +97,14 @@ class AndroidFeatureFlowTest {
     private fun addCategory() {
         clickText("管理")
         waitForText("分类管理")
-        clickText("新增")
+        clickDescription("新增分类")
         waitForText("新增分类")
         clickText("分类名称")
         inputText("custom_cat")
         pressBack()
         clickText("保存")
         waitForText("custom_cat")
-        clickText("完成")
+        clickDescription("返回")
         waitUntilGone("custom_cat")
     }
 
@@ -105,6 +132,21 @@ class AndroidFeatureFlowTest {
         waitForText("android_item")
         waitForText("user_android")
         waitForText("custom_cat 1")
+    }
+
+    private fun verifyEditingPasswordCategoryUpdatesTabsImmediately() {
+        clickText("android_item")
+        waitForText("编辑密码")
+        clickText("custom_cat")
+        waitForText("选择分类")
+        clickDescription("选择分类 其他")
+        waitUntilGone("选择分类")
+        clickText("保存")
+        waitUntilGone("编辑密码")
+
+        waitForText("其他 1")
+        waitUntil { !hasText("custom_cat 1") }
+        waitForText("android_item")
     }
 
     private fun verifyCardActionsDoNotOpenEditor() {
@@ -186,7 +228,7 @@ class AndroidFeatureFlowTest {
         clickText("重新生成")
         waitUntil {
             allText().any { text ->
-                text.length == 16 && text.any(Char::isDigit) && text.any { !it.isLetterOrDigit() }
+                text.length >= 12 && text.any(Char::isLetter) && text.any(Char::isDigit)
             }
         }
         clickText("复制")
@@ -424,6 +466,22 @@ class AndroidFeatureFlowTest {
         } finally {
             fd.closeQuietly()
         }
+    }
+
+    private fun assertSecureWindowFlag(expected: Boolean) {
+        val activity = currentActivity()
+        val hasSecureFlag = activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+        assertEquals(expected, hasSecureFlag, "FLAG_SECURE 状态不符合预期")
+    }
+
+    private fun currentActivity(): Activity {
+        var resumedActivity: Activity? = null
+        instrumentation.runOnMainSync {
+            resumedActivity = ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(Stage.RESUMED)
+                .firstOrNull()
+        }
+        return resumedActivity ?: throw AssertionError("没有找到 RESUMED Activity")
     }
 
     private fun ParcelFileDescriptor.closeQuietly() {

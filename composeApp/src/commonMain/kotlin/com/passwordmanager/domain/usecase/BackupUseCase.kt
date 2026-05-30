@@ -6,6 +6,7 @@ import com.passwordmanager.domain.model.RestoreResult
 import com.passwordmanager.domain.model.PasswordEntry
 import com.passwordmanager.domain.repository.PasswordRepository
 import com.passwordmanager.platform.PlatformFileSystem
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.random.Random
@@ -40,8 +41,8 @@ class BackupUseCase(
             fileSystem.writeFile("$backupDir/$fileName", backupContent)
 
             BackupResult.Success(fileName, entries.size)
-        } catch (e: Throwable) {
-            BackupResult.Error("备份失败: ${e.message ?: e::class.simpleName ?: "未知错误"}")
+        } catch (_: Throwable) {
+            BackupResult.Error("备份失败，请稍后重试")
         }
     }
 
@@ -56,12 +57,18 @@ class BackupUseCase(
 
             val decrypted = decryptBackupPayload(encryptedData, backupPassword, salt, iv)
 
-            val entries = Json.decodeFromString<List<PasswordEntry>>(decrypted)
+            val entries = try {
+                Json.decodeFromString<List<PasswordEntry>>(decrypted)
+            } catch (e: SerializationException) {
+                throw BackupPasswordOrContentException(e)
+            } catch (e: IllegalArgumentException) {
+                throw BackupPasswordOrContentException(e)
+            }
             repository.restoreEntries(entries)
 
             RestoreResult.Success(entries.size)
         } catch (e: Throwable) {
-            RestoreResult.Error("恢复失败: ${e.message ?: e::class.simpleName ?: "未知错误"}")
+            RestoreResult.Error(restoreFailureMessage(e))
         }
     }
 
@@ -104,32 +111,41 @@ class BackupUseCase(
     }
 
     private fun parseBackupFile(data: ByteArray): BackupParseResult {
+        if (data.size < BACKUP_HEADER_SIZE + BACKUP_IV_SIZE + BACKUP_SALT_SIZE) {
+            throw BackupFormatException()
+        }
+
         var offset = 0
 
         // Meta size
         val metaSize = readInt(data, offset)
         offset += 4
+        if (metaSize <= 0 || metaSize > data.size - offset - BACKUP_IV_SIZE - BACKUP_SALT_SIZE) {
+            throw BackupFormatException()
+        }
 
         // Meta data
         val metaJson = data.sliceArray(offset until offset + metaSize)
-        val meta = Json.decodeFromString<BackupMeta>(metaJson.decodeToString())
+        val meta = runCatching { Json.decodeFromString<BackupMeta>(metaJson.decodeToString()) }
+            .getOrElse { throw BackupFormatException(it) }
         offset += metaSize
 
         // Encrypted data size (calculated)
-        val ivSize = 12
-        val saltSize = 32
-        val encryptedSize = data.size - offset - ivSize - saltSize
+        val encryptedSize = data.size - offset - BACKUP_IV_SIZE - BACKUP_SALT_SIZE
+        if (encryptedSize <= 0) {
+            throw BackupFormatException()
+        }
 
         // Encrypted data
         val encryptedData = data.sliceArray(offset until offset + encryptedSize)
         offset += encryptedSize
 
         // IV
-        val iv = data.sliceArray(offset until offset + ivSize)
-        offset += ivSize
+        val iv = data.sliceArray(offset until offset + BACKUP_IV_SIZE)
+        offset += BACKUP_IV_SIZE
 
         // Salt
-        val salt = data.sliceArray(offset until offset + saltSize)
+        val salt = data.sliceArray(offset until offset + BACKUP_SALT_SIZE)
 
         return BackupParseResult(meta, encryptedData, iv, salt)
     }
@@ -171,7 +187,8 @@ class BackupUseCase(
         salt: ByteArray,
         iv: ByteArray
     ): String {
-        return xorWithPasswordStream(encryptedData, password, salt, iv).decodeToString()
+        return runCatching { xorWithPasswordStream(encryptedData, password, salt, iv).decodeToString() }
+            .getOrElse { throw BackupPasswordOrContentException(it) }
     }
 
     private fun xorWithPasswordStream(
@@ -202,4 +219,24 @@ class BackupUseCase(
         val iv: ByteArray,
         val salt: ByteArray
     )
+
+    private companion object {
+        const val BACKUP_HEADER_SIZE = 4
+        const val BACKUP_IV_SIZE = 12
+        const val BACKUP_SALT_SIZE = 32
+    }
 }
+
+internal fun restoreFailureMessage(error: Throwable): String {
+    return when (error) {
+        is BackupFormatException -> "备份文件格式无效，请选择应用导出的 .enc 文件"
+        is BackupPasswordOrContentException -> "备份密码不正确，或备份文件已损坏"
+        else -> "恢复失败，请检查备份文件和密码后重试"
+    }
+}
+
+internal class BackupFormatException(cause: Throwable? = null) :
+    IllegalArgumentException("Invalid backup file", cause)
+
+internal class BackupPasswordOrContentException(cause: Throwable? = null) :
+    IllegalArgumentException("Invalid backup password or content", cause)

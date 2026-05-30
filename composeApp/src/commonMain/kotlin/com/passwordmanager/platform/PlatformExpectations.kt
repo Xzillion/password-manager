@@ -47,6 +47,8 @@ expect fun createDatabaseDriver(): PasswordDatabase
 expect class ScreenCaptureProtection {
     fun enableProtection()
     fun disableProtection()
+    fun isScreenCaptured(): Boolean
+    fun consumeScreenshotDetected(): Boolean
 }
 
 expect fun createScreenCaptureProtection(): ScreenCaptureProtection

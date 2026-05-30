@@ -7,18 +7,23 @@ import com.passwordmanager.domain.repository.PasswordRepository
 import com.passwordmanager.data.local.dao.PasswordDao
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class PasswordRepositoryImpl(
     private val dao: PasswordDao
 ) : PasswordRepository {
-    private val changes = MutableStateFlow(0)
     private val json = Json { ignoreUnknownKeys = true }
+    private val entries = MutableStateFlow<List<PasswordEntry>>(emptyList())
+    private var entriesLoaded = false
 
     override fun observeAllEntries(): Flow<List<PasswordEntry>> {
-        return changes.map { dao.getAllEntriesList() }
+        return entries.onStart {
+            if (!entriesLoaded) {
+                publishEntries()
+            }
+        }
     }
 
     override suspend fun getAllEntries(): List<PasswordEntry> {
@@ -31,22 +36,22 @@ class PasswordRepositoryImpl(
 
     override suspend fun insertEntry(entry: PasswordEntry) {
         dao.insertOrReplace(entry)
-        changes.value += 1
+        publishEntries()
     }
 
     override suspend fun updateEntry(entry: PasswordEntry) {
         dao.insertOrReplace(entry.copy(updatedAt = currentTimeMillis()))
-        changes.value += 1
+        publishEntries()
     }
 
     override suspend fun deleteEntry(id: String) {
         dao.deleteById(id)
-        changes.value += 1
+        publishEntries()
     }
 
     override suspend fun deleteAllEntries() {
         dao.deleteAll()
-        changes.value += 1
+        publishEntries()
     }
 
     override suspend fun searchEntries(keyword: String): List<PasswordEntry> {
@@ -59,12 +64,12 @@ class PasswordRepositoryImpl(
 
     override suspend fun moveEntriesCategory(fromCategory: String, toCategory: String) {
         dao.updateCategory(fromCategory, toCategory, currentTimeMillis())
-        changes.value += 1
+        publishEntries()
     }
 
     override suspend fun restoreEntries(entries: List<PasswordEntry>) {
         entries.forEach { dao.insertOrReplace(it) }
-        changes.value += 1
+        publishEntries()
     }
 
     override suspend fun getCategories(): List<CategoryDefinition> {
@@ -76,7 +81,6 @@ class PasswordRepositoryImpl(
 
     override suspend fun saveCategories(categories: List<CategoryDefinition>) {
         dao.setConfig(KEY_CATEGORIES, json.encodeToString(CategoryDefaults.normalize(categories)))
-        changes.value += 1
     }
 
     override suspend fun getConfig(key: String): String? {
@@ -85,7 +89,11 @@ class PasswordRepositoryImpl(
 
     override suspend fun setConfig(key: String, value: String) {
         dao.setConfig(key, value)
-        changes.value += 1
+    }
+
+    private suspend fun publishEntries() {
+        entries.value = dao.getAllEntriesList()
+        entriesLoaded = true
     }
 
     private fun currentTimeMillis(): Long {

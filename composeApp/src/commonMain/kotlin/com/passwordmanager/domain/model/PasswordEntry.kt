@@ -20,8 +20,31 @@ data class PasswordEntry(
         if (this === other) return true
         if (other == null || this::class != other::class) return false
         other as PasswordEntry
-        return id == other.id
+        return id == other.id &&
+            title == other.title &&
+            username == other.username &&
+            encryptedPassword.contentEquals(other.encryptedPassword) &&
+            encryptedPasswordIv.contentEquals(other.encryptedPasswordIv) &&
+            url == other.url &&
+            notes == other.notes &&
+            salt.contentEquals(other.salt) &&
+            category == other.category &&
+            createdAt == other.createdAt &&
+            updatedAt == other.updatedAt
     }
 
-    override fun hashCode(): Int = id.hashCode()
+    override fun hashCode(): Int {
+        var result = id.hashCode()
+        result = 31 * result + title.hashCode()
+        result = 31 * result + username.hashCode()
+        result = 31 * result + encryptedPassword.contentHashCode()
+        result = 31 * result + encryptedPasswordIv.contentHashCode()
+        result = 31 * result + (url?.hashCode() ?: 0)
+        result = 31 * result + (notes?.hashCode() ?: 0)
+        result = 31 * result + salt.contentHashCode()
+        result = 31 * result + category.hashCode()
+        result = 31 * result + createdAt.hashCode()
+        result = 31 * result + updatedAt.hashCode()
+        return result
+    }
 }

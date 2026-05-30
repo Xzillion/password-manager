@@ -39,6 +39,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.passwordmanager.di.appModule
+import com.passwordmanager.platform.ScreenCaptureProtection
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
@@ -46,6 +47,7 @@ class MainActivity : FragmentActivity() {
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ScreenCaptureProtection.bind(this)
 
         actionBar?.hide()
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -102,6 +104,11 @@ class MainActivity : FragmentActivity() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        ScreenCaptureProtection.unbind(this)
+        super.onDestroy()
     }
 }
 
