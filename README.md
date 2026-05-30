@@ -154,6 +154,17 @@ AuthScreen (登录页)
 ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64
 ```
 
+## Agent 工程化
+
+本仓库已建立工具无关的 Harness Engineering 文档体系，入口为 `.agents/README.md`。
+
+- `instructions/`：项目事实、默认工作流和验证矩阵。
+- `rules/`：KMP 架构、Compose UI、安全数据和平台兼容规则。
+- `skills/`：KMP 功能、平台能力、安全数据、UI 改动的任务型流程。
+- `knowledge/`：项目地图等参考快照，使用前以代码为准。
+- `memory/`：当前状态和历史经验。
+- `templates/`：计划、ADR、PR 说明模板。
+
 ## 依赖注入配置
 
 ```kotlin
@@ -163,14 +174,14 @@ val appModule = module {
     single { createSecureKeyStore() }
     single { createPlatformFileSystem() }
     single { createScreenCaptureProtection() }
-    
+
     // Data Sources
     singleOf(::PasswordDao)
-    
+
     // Repositories
     single<PasswordRepository> { PasswordRepositoryImpl(get()) }
     single<AuthRepository> { createAuthRepository(get(), get()) }
-    
+
     // UseCases
     singleOf(::AuthenticateUseCase)
     singleOf(::PasswordGeneratorUseCase)
