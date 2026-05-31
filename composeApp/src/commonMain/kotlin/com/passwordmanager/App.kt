@@ -53,4 +53,4 @@ fun App() {
 
 private const val KEY_THEME_DARK = "theme.dark"
 private const val KEY_AUTO_LOCK_MS = "auto_lock.millis"
-private const val DEFAULT_AUTO_LOCK_MS = 60_000L
+private const val DEFAULT_AUTO_LOCK_MS = 10 * 60_000L

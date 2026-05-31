@@ -1,3 +1,5 @@
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -62,6 +64,7 @@ kotlin {
                 implementation(libs.koin.compose)
                 implementation(libs.sqldelight.coroutines)
                 implementation(libs.napier)
+                implementation(libs.reorderable)
             }
         }
 
@@ -118,8 +121,8 @@ android {
         applicationId = "com.passwordmanager"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     
@@ -133,6 +136,31 @@ android {
     }
 }
 
+tasks.register("packageDebugTestApk") {
+    group = "build"
+    description = "Build debug APK and copy it with version name plus second-level timestamp."
+    dependsOn("assembleDebug")
+
+    doLast {
+        val appVersionName = android.defaultConfig.versionName ?: "unknown"
+        val timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
+        val outputFileName = "PasswordManager-debug-v${appVersionName}-${timestamp}.apk"
+        val outputDir = layout.buildDirectory.dir("outputs/test-apk/debug").get().asFile
+        val outputFile = outputDir.resolve(outputFileName)
+
+        outputDir.mkdirs()
+        delete(fileTree(outputDir) {
+            include("*.apk")
+        })
+        copy {
+            from(layout.buildDirectory.file("outputs/apk/debug/composeApp-debug.apk"))
+            into(outputDir)
+            rename { outputFileName }
+        }
+        println(outputFile.path)
+    }
+}
+
 compose.desktop {
     application {
         mainClass = "com.passwordmanager.MainKt"
@@ -140,7 +168,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "PasswordManager"
-            packageVersion = "1.0.0"
+            packageVersion = "2.0.0"
             
             windows {
                 menuGroup = "Password Manager"

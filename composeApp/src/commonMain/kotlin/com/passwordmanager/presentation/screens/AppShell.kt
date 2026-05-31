@@ -56,7 +56,7 @@ fun AppShell(
     authUseCase: AuthenticateUseCase,
     windowSize: WindowSize,
     isDarkTheme: Boolean = true,
-    autoLockMillis: Long = 60_000L,
+    autoLockMillis: Long = 10 * 60_000L,
     categories: List<CategoryDefinition> = CategoryDefaults.definitions,
     selectedTab: MainTab = MainTab.PASSWORDS,
     onSelectedTabChange: (MainTab) -> Unit = {},

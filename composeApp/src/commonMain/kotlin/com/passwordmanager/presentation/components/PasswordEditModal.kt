@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.passwordmanager.domain.model.CategoryDefaults
 import com.passwordmanager.domain.model.CategoryDefinition
+import com.passwordmanager.platform.platformNavigationBarPadding
 import com.passwordmanager.presentation.theme.AppThemeColors
 import com.passwordmanager.presentation.theme.toComposeColor
 
@@ -479,6 +481,7 @@ private fun CategoryPickerBottomSheet(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                     .background(colors.bgElevated)
+                    .platformNavigationBarPadding()
                     .clickable(
                         interactionSource = sheetInteractionSource,
                         indication = null,
@@ -506,6 +509,7 @@ private fun CategoryPickerBottomSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 420.dp),
+                    contentPadding = PaddingValues(bottom = 72.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(categories, key = { it.id }) { category ->

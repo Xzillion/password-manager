@@ -53,6 +53,9 @@ expect class ScreenCaptureProtection {
 
 expect fun createScreenCaptureProtection(): ScreenCaptureProtection
 
+// 请求将应用退出到后台或关闭。不可用平台返回 false，由调用方给用户反馈。
+expect fun requestAppExit(): Boolean
+
 // 剪贴板操作
 expect class ClipboardManager {
     fun copyText(text: String)

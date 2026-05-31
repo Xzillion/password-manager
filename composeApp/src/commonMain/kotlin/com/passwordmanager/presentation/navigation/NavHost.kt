@@ -34,7 +34,9 @@ import com.passwordmanager.domain.model.CategoryDefaults
 import com.passwordmanager.domain.model.CategoryDefinition
 import com.passwordmanager.domain.repository.PasswordRepository
 import com.passwordmanager.domain.usecase.AuthenticateUseCase
+import com.passwordmanager.platform.BackHandler
 import com.passwordmanager.platform.ScreenCaptureProtection
+import com.passwordmanager.platform.requestAppExit
 import com.passwordmanager.presentation.components.AppToast
 import com.passwordmanager.presentation.components.WindowSize
 import com.passwordmanager.presentation.components.WindowSizeClass
@@ -44,6 +46,7 @@ import com.passwordmanager.presentation.screens.CategoryManagerScreen
 import com.passwordmanager.presentation.screens.MainTab
 import com.passwordmanager.presentation.theme.AppThemeColors
 import kotlinx.coroutines.delay
+import kotlinx.datetime.Clock
 import org.koin.compose.koinInject
 import kotlin.random.Random
 
@@ -52,11 +55,13 @@ private enum class AuthenticatedRoute {
     CATEGORY_MANAGER
 }
 
+private const val EXIT_CONFIRM_WINDOW_MS = 1_500L
+
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun NavHost(
     isDarkTheme: Boolean = true,
-    autoLockMillis: Long = 60_000L,
+    autoLockMillis: Long = 10 * 60_000L,
     onThemeChange: (Boolean) -> Unit = {},
     onAutoLockChange: (Long) -> Unit = {}
 ) {
@@ -72,6 +77,7 @@ fun NavHost(
     var categories by remember { mutableStateOf(CategoryDefaults.definitions) }
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var isScreenCaptured by remember { mutableStateOf(false) }
+    var lastMainBackAt by remember { mutableStateOf(0L) }
 
     val windowSize = remember(windowWidthDp) {
         val sizeClass = when {
@@ -112,6 +118,29 @@ fun NavHost(
             categories = repository.getCategories()
         } else {
             authenticatedRoute = AuthenticatedRoute.MAIN
+            lastMainBackAt = 0L
+        }
+    }
+
+    LaunchedEffect(authenticatedRoute) {
+        if (authenticatedRoute != AuthenticatedRoute.MAIN) {
+            lastMainBackAt = 0L
+        }
+    }
+
+    BackHandler(enabled = isAuthenticated && authenticatedRoute == AuthenticatedRoute.CATEGORY_MANAGER) {
+        authenticatedRoute = AuthenticatedRoute.MAIN
+    }
+
+    BackHandler(enabled = isAuthenticated && authenticatedRoute == AuthenticatedRoute.MAIN) {
+        val now = Clock.System.now().toEpochMilliseconds()
+        if (now - lastMainBackAt <= EXIT_CONFIRM_WINDOW_MS) {
+            if (!requestAppExit()) {
+                toastMessage = "当前平台不支持返回退出应用"
+            }
+        } else {
+            lastMainBackAt = now
+            toastMessage = "再次返回退出应用"
         }
     }
 

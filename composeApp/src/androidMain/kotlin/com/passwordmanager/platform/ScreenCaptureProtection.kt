@@ -52,6 +52,10 @@ actual class ScreenCaptureProtection {
             }
         }
 
+        fun currentActivityOrNull(): Activity? {
+            return activeActivity?.get()
+        }
+
         fun setAllowScreenshotsForAutomation(allow: Boolean) {
             allowScreenshotsForAutomation = allow
             if (allow) {
