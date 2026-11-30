@@ -71,5 +71,5 @@ jobs:
             fi
           else
             gh release create "$RELEASE_TAG" "dist/$asset" --verify-tag \
-              --title "PasswordManager $RELEASE_TAG" --notes-from-tag
+              --title "PasswordManager $RELEASE_TAG" --generate-notes
           fi
