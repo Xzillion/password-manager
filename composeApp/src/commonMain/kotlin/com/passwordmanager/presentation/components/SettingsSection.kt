@@ -1,6 +1,7 @@
 package com.passwordmanager.presentation.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.passwordmanager.presentation.theme.AppThemeColors
+import com.passwordmanager.presentation.theme.LocalAppSkin
 
 @Composable
 fun SettingsSection(
@@ -30,6 +32,8 @@ fun SettingsSection(
     content: @Composable () -> Unit
 ) {
     val colors = AppThemeColors.current
+    val isAnimal = LocalAppSkin.current.effects.buttonStackShadow != null
+    val sectionShape = if (isAnimal) RoundedCornerShape(18.dp) else RoundedCornerShape(16.dp)
 
     Column(modifier = modifier.padding(bottom = 20.dp)) {
         Text(
@@ -42,8 +46,15 @@ fun SettingsSection(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(sectionShape)
                 .background(colors.surface)
+                .then(
+                    if (isAnimal) {
+                        Modifier.border(2.dp, colors.borderStrong, sectionShape)
+                    } else {
+                        Modifier
+                    }
+                )
         ) {
             content()
         }

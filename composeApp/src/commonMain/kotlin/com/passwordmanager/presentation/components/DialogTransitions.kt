@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.passwordmanager.presentation.theme.LocalAppSkin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -30,11 +31,17 @@ fun AnimatedDialog(
     content: @Composable (dismiss: () -> Unit, finishWith: (() -> Unit) -> Unit) -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val skin = LocalAppSkin.current
+    val isAnimal = skin.effects.buttonStackShadow != null
+    val durationMs = if (isAnimal) skin.motion.slowMs else 180
     var visible by remember { mutableStateOf(false) }
     var closing by remember { mutableStateOf(false) }
     val progress by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
-        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)
+        animationSpec = tween(
+            durationMillis = durationMs,
+            easing = if (isAnimal) skin.motion.easing else FastOutSlowInEasing
+        )
     )
 
     LaunchedEffect(Unit) {
@@ -46,7 +53,7 @@ fun AnimatedDialog(
         closing = true
         visible = false
         scope.launch {
-            delay(180)
+            delay(durationMs.toLong())
             onDismissRequest()
         }
     }
@@ -56,7 +63,7 @@ fun AnimatedDialog(
         closing = true
         visible = false
         scope.launch {
-            delay(180)
+            delay(durationMs.toLong())
             action()
         }
     }
@@ -65,7 +72,8 @@ fun AnimatedDialog(
         Box(
             modifier = modifier.graphicsLayer {
                 alpha = progress
-                val scale = 0.96f + progress * 0.04f
+                val startScale = if (isAnimal) 0.92f else 0.96f
+                val scale = startScale + progress * (1f - startScale)
                 scaleX = scale
                 scaleY = scale
             }

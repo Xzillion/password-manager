@@ -1,22 +1,20 @@
 package com.passwordmanager.presentation.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.passwordmanager.domain.model.ThemeSkin
+import com.passwordmanager.presentation.theme.skins.animalIslandFontFamily
 
 // Design prototype color system - Green accent theme
 @Immutable
@@ -57,6 +55,23 @@ data class AppColorScheme(
     val catEmail: Color,
     val catDev: Color,
     val catOther: Color,
+
+    // Disabled / placeholder text
+    val fg4: Color,
+
+    // Input
+    val inputBg: Color,
+    val inputBgDisabled: Color,
+    val placeholder: Color,
+    val focusRing: Color,
+    val focusGlow: Color,
+
+    // Switch
+    val switchTrackOff: Color,
+    val switchTrackOn: Color,
+    val switchBorderOff: Color,
+    val switchBorderOn: Color,
+    val switchHandle: Color,
 )
 
 val LightColors = AppColorScheme(
@@ -90,6 +105,20 @@ val LightColors = AppColorScheme(
     catEmail = Color(0xFF3B82F6),
     catDev = Color(0xFF2DB87A),
     catOther = Color(0xFF6B7280),
+
+    fg4 = Color(0xFF8A8F9A),
+
+    inputBg = Color(0xFFFFFFFF),
+    inputBgDisabled = Color(0xFFF0F2F5),
+    placeholder = Color(0xFF8A8F9A),
+    focusRing = Color(0xFF2DB87A),
+    focusGlow = Color.Transparent,
+
+    switchTrackOff = Color(0xFFC5C9D0),
+    switchTrackOn = Color(0xFF2DB87A),
+    switchBorderOff = Color(0xFFC5C9D0),
+    switchBorderOn = Color(0xFF2DB87A),
+    switchHandle = Color.White,
 )
 
 val DarkColors = AppColorScheme(
@@ -123,9 +152,21 @@ val DarkColors = AppColorScheme(
     catEmail = Color(0xFF60A5FA),
     catDev = Color(0xFF34D399),
     catOther = Color(0xFF9CA3AF),
-)
 
-val LocalAppColors = staticCompositionLocalOf { DarkColors }
+    fg4 = Color(0xFF6B7280),
+
+    inputBg = Color(0xFF1A1D24),
+    inputBgDisabled = Color(0xFF252830),
+    placeholder = Color(0xFF6B7280),
+    focusRing = Color(0xFF34D399),
+    focusGlow = Color.Transparent,
+
+    switchTrackOff = Color(0xFF3D4250),
+    switchTrackOn = Color(0xFF34D399),
+    switchBorderOff = Color(0xFF3D4250),
+    switchBorderOn = Color(0xFF34D399),
+    switchHandle = Color.White,
+)
 
 // Material3 color scheme mapping
 private fun AppColorScheme.toMaterial3Light() = lightColorScheme(
@@ -233,14 +274,6 @@ private val AppTypography = Typography(
     )
 )
 
-private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(20.dp),
-    extraLarge = RoundedCornerShape(24.dp)
-)
-
 object AppDimens {
     val sidebarWidth = 240.dp
     val bottomNavHeight = 68.dp
@@ -252,26 +285,42 @@ object AppDimens {
 
 @Composable
 fun AppTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    skin: ThemeSkin = ThemeSkin.CLASSIC_LIGHT,
     content: @Composable () -> Unit
 ) {
-    val colors = if (darkTheme) DarkColors else LightColors
-    val materialScheme = if (darkTheme) colors.toMaterial3Dark() else colors.toMaterial3Light()
+    val appSkin = skin.appSkin
+    val colors = appSkin.colors
+    val materialScheme = if (skin.isDark) colors.toMaterial3Dark() else colors.toMaterial3Light()
+    val fontFamily: FontFamily? = when {
+        appSkin.fontFamily != null -> appSkin.fontFamily
+        skin == ThemeSkin.ANIMAL_ISLAND -> animalIslandFontFamily()
+        else -> null
+    }
+    val typography = fontFamily?.let { AppTypography.withFontFamily(it) } ?: AppTypography
 
-    CompositionLocalProvider(LocalAppColors provides colors) {
+    CompositionLocalProvider(LocalAppSkin provides appSkin) {
         MaterialTheme(
             colorScheme = materialScheme,
-            typography = AppTypography,
-            shapes = AppShapes,
+            typography = typography,
+            shapes = appSkin.shapes.material,
             content = content
         )
     }
 }
 
-object AppThemeColors {
-    val current: AppColorScheme
-        @Composable
-        get() = LocalAppColors.current
-}
+private fun Typography.withFontFamily(family: FontFamily) = Typography(
+    displayLarge = displayLarge.copy(fontFamily = family),
+    headlineLarge = headlineLarge.copy(fontFamily = family),
+    headlineMedium = headlineMedium.copy(fontFamily = family),
+    titleLarge = titleLarge.copy(fontFamily = family),
+    titleMedium = titleMedium.copy(fontFamily = family),
+    titleSmall = titleSmall.copy(fontFamily = family),
+    bodyLarge = bodyLarge.copy(fontFamily = family),
+    bodyMedium = bodyMedium.copy(fontFamily = family),
+    bodySmall = bodySmall.copy(fontFamily = family),
+    labelLarge = labelLarge.copy(fontFamily = family),
+    labelMedium = labelMedium.copy(fontFamily = family),
+    labelSmall = labelSmall.copy(fontFamily = family)
+)
 
 fun Long.toComposeColor(): Color = Color(this)

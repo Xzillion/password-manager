@@ -34,8 +34,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.passwordmanager.domain.model.AuthState
+import com.passwordmanager.domain.model.ThemeSkin
 import com.passwordmanager.domain.usecase.AuthenticateUseCase
 import com.passwordmanager.platform.platformStatusBarPadding
 import com.passwordmanager.presentation.components.AnimatedDialog
@@ -49,6 +51,9 @@ import com.passwordmanager.presentation.components.SettingsItemWithValue
 import com.passwordmanager.presentation.components.SettingsSection
 import com.passwordmanager.platform.platformPasswordVisualTransformation
 import com.passwordmanager.presentation.theme.AppThemeColors
+import com.passwordmanager.presentation.theme.LocalAppSkin
+import com.passwordmanager.presentation.theme.appSkin
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import kotlinx.coroutines.launch
 
@@ -56,9 +61,9 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
     authUseCase: AuthenticateUseCase,
     isDesktop: Boolean,
-    isDarkTheme: Boolean = true,
+    skin: ThemeSkin = ThemeSkin.CLASSIC_LIGHT,
     autoLockMillis: Long = 10 * 60_000L,
-    onThemeChange: (Boolean) -> Unit = {},
+    onSkinChange: (ThemeSkin) -> Unit = {},
     onAutoLockChange: (Long) -> Unit = {},
     onMessage: (String) -> Unit = {},
     onChangePin: suspend (oldPin: String, newPin: String) -> Boolean = { _, _ -> false },
@@ -100,11 +105,9 @@ fun SettingsScreen(
             // Appearance
             item {
                 SettingsSection(title = "外观") {
-                    SettingsItemWithToggle(
-                        title = "深色模式",
-                        description = "切换深色 / 浅色主题",
-                        checked = isDarkTheme,
-                        onCheckedChange = { onThemeChange(it) }
+                    ThemeSkinPicker(
+                        selected = skin,
+                        onSelect = onSkinChange
                     )
                 }
             }
@@ -343,6 +346,79 @@ fun SettingsScreen(
 
 }
 
+private data class SkinOption(
+    val skin: ThemeSkin,
+    val name: String,
+    val description: String
+)
+
+@Composable
+private fun ThemeSkinPicker(
+    selected: ThemeSkin,
+    onSelect: (ThemeSkin) -> Unit
+) {
+    val colors = AppThemeColors.current
+    val options = remember {
+        listOf(
+            SkinOption(ThemeSkin.CLASSIC_LIGHT, "经典 · 浅色", "现代简约的浅色主题"),
+            SkinOption(ThemeSkin.CLASSIC_DARK, "经典 · 深色", "适合夜间的深色主题"),
+            SkinOption(ThemeSkin.ANIMAL_ISLAND, "动森小岛", "Animal Crossing 风格的温暖岛屿主题")
+        )
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { option ->
+            val isSelected = option.skin == selected
+            val skinColors = option.skin.appSkin.colors
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (isSelected) colors.accentSubtle else colors.surface)
+                    .clickable { onSelect(option.skin) }
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(skinColors.bg),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .clip(CircleShape)
+                            .background(skinColors.accent)
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = option.name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        color = colors.fg
+                    )
+                    Text(
+                        text = option.description,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.fg3
+                    )
+                }
+                if (isSelected) {
+                    Text(
+                        text = "当前",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.accent
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun ChangePinDialog(
     onDismiss: () -> Unit,
@@ -485,12 +561,15 @@ private fun ImportPasswordDialog(
     var backupPassword by remember { mutableStateOf("") }
 
     AnimatedDialog(onDismissRequest = onDismiss) { dismiss, _ ->
+        val skin = LocalAppSkin.current
+        val isAnimal = skin.effects.buttonStackShadow != null
+        val dialogShape = if (isAnimal) skin.shapes.dialog else RoundedCornerShape(20.dp)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(dialogShape)
                 .background(colors.bgElevated)
-                .padding(24.dp),
+                .padding(if (isAnimal) 32.dp else 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
@@ -614,12 +693,15 @@ internal fun SettingsInputDialog(
     val colors = AppThemeColors.current
 
     AnimatedDialog(onDismissRequest = onDismiss) { dismiss, _ ->
+        val skin = LocalAppSkin.current
+        val isAnimal = skin.effects.buttonStackShadow != null
+        val dialogShape = if (isAnimal) skin.shapes.dialog else RoundedCornerShape(20.dp)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(dialogShape)
                 .background(colors.bgElevated)
-                .padding(24.dp),
+                .padding(if (isAnimal) 32.dp else 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
@@ -652,6 +734,8 @@ private fun DialogPasswordField(
     onValueChange: (String) -> Unit
 ) {
     val colors = AppThemeColors.current
+    val skin = LocalAppSkin.current
+    val isAnimal = skin.effects.buttonStackShadow != null
 
     OutlinedTextField(
         value = value,
@@ -660,16 +744,16 @@ private fun DialogPasswordField(
         singleLine = true,
         visualTransformation = platformPasswordVisualTransformation().takeIf { value.isNotEmpty() }
             ?: VisualTransformation.None,
-        shape = RoundedCornerShape(12.dp),
+        shape = if (isAnimal) skin.shapes.input else RoundedCornerShape(12.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = colors.accent,
-            unfocusedBorderColor = colors.border,
-            focusedContainerColor = colors.surface,
-            unfocusedContainerColor = colors.surface,
+            focusedBorderColor = if (isAnimal) colors.focusRing else colors.accent,
+            unfocusedBorderColor = if (isAnimal) Color.Transparent else colors.border,
+            focusedContainerColor = if (isAnimal) colors.inputBg else colors.surface,
+            unfocusedContainerColor = if (isAnimal) colors.inputBg else colors.surface,
             focusedTextColor = colors.fg,
             unfocusedTextColor = colors.fg,
-            focusedLabelColor = colors.accent,
-            unfocusedLabelColor = colors.fg3
+            focusedLabelColor = if (isAnimal) colors.focusRing else colors.accent,
+            unfocusedLabelColor = colors.placeholder
         ),
         modifier = Modifier.fillMaxWidth()
     )
@@ -682,22 +766,24 @@ internal fun DialogTextField(
     onValueChange: (String) -> Unit
 ) {
     val colors = AppThemeColors.current
+    val skin = LocalAppSkin.current
+    val isAnimal = skin.effects.buttonStackShadow != null
 
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
         singleLine = true,
-        shape = RoundedCornerShape(12.dp),
+        shape = if (isAnimal) skin.shapes.input else RoundedCornerShape(12.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = colors.accent,
-            unfocusedBorderColor = colors.border,
-            focusedContainerColor = colors.surface,
-            unfocusedContainerColor = colors.surface,
+            focusedBorderColor = if (isAnimal) colors.focusRing else colors.accent,
+            unfocusedBorderColor = if (isAnimal) Color.Transparent else colors.border,
+            focusedContainerColor = if (isAnimal) colors.inputBg else colors.surface,
+            unfocusedContainerColor = if (isAnimal) colors.inputBg else colors.surface,
             focusedTextColor = colors.fg,
             unfocusedTextColor = colors.fg,
-            focusedLabelColor = colors.accent,
-            unfocusedLabelColor = colors.fg3
+            focusedLabelColor = if (isAnimal) colors.focusRing else colors.accent,
+            unfocusedLabelColor = colors.placeholder
         ),
         modifier = Modifier.fillMaxWidth()
     )

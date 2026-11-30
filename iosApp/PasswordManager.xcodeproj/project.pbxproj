@@ -92,7 +92,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 18AD9389F7383F183128A2CB /* Build configuration list for PBXNativeTarget "PasswordManager" */;
 			buildPhases = (
-				4E4701DD00C0D618E82B92CD /* Copy Framework */,
+				4E4701DD00C0D618E82B92CD /* Sync Compose Resources */,
 				396CCCD7C2982F13EA20AC24 /* Sources */,
 				4F8FD9444C495D831918D6FB /* Resources */,
 				1980FC831A5BCEA16E78B8B2 /* Frameworks */,
@@ -155,7 +155,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		4E4701DD00C0D618E82B92CD /* Copy Framework */ = {
+		4E4701DD00C0D618E82B92CD /* Sync Compose Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -164,14 +164,14 @@
 			);
 			inputPaths = (
 			);
-			name = "Copy Framework";
+			name = "Sync Compose Resources";
 			outputFileListPaths = (
 			);
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "cp -R \"${SRCROOT}/../composeApp/build/bin/iosSimulatorArm64/debugFramework/composeApp.framework\" \"${BUILT_PRODUCTS_DIR}/${FRAMEWORKS_FOLDER_PATH}/\"\n";
+			shellScript = "set -e\nexport JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 17)}\ncd \"${SRCROOT}/..\"\nexec ./gradlew :composeApp:syncComposeResourcesForIos\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -319,6 +319,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 2;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"../composeApp/build/bin/iosSimulatorArm64/debugFramework\"",
@@ -341,6 +342,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 2;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"../composeApp/build/bin/iosSimulatorArm64/debugFramework\"",

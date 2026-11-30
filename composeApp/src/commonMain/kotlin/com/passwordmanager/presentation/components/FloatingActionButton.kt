@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.passwordmanager.presentation.theme.AppDimens
 import com.passwordmanager.presentation.theme.AppThemeColors
+import com.passwordmanager.presentation.theme.LocalAppSkin
 
 @Composable
 fun AppFloatingActionButton(
@@ -26,11 +27,12 @@ fun AppFloatingActionButton(
     contentDescription: String? = null
 ) {
     val colors = AppThemeColors.current
+    val isAnimal = LocalAppSkin.current.effects.buttonStackShadow != null
 
     Box(
         modifier = modifier
             .size(AppDimens.fabSize)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(if (isAnimal) RoundedCornerShape(50) else RoundedCornerShape(16.dp))
             .background(colors.accent)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },

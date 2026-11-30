@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.passwordmanager.presentation.theme.AppThemeColors
+import com.passwordmanager.presentation.theme.LocalAppSkin
 
 @Composable
 fun StrengthBar(
@@ -19,6 +20,8 @@ fun StrengthBar(
     modifier: Modifier = Modifier
 ) {
     val colors = AppThemeColors.current
+    val isAnimal = LocalAppSkin.current.effects.buttonStackShadow != null
+    val barShape = if (isAnimal) RoundedCornerShape(999.dp) else RoundedCornerShape(2.dp)
 
     Row(
         modifier = modifier,
@@ -35,7 +38,7 @@ fun StrengthBar(
                 modifier = Modifier
                     .width(18.dp)
                     .height(3.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(barShape)
                     .background(barColor)
             )
         }

@@ -54,6 +54,7 @@ import com.passwordmanager.domain.model.CategoryDefaults
 import com.passwordmanager.domain.model.CategoryDefinition
 import com.passwordmanager.platform.platformNavigationBarPadding
 import com.passwordmanager.presentation.theme.AppThemeColors
+import com.passwordmanager.presentation.theme.LocalAppSkin
 import com.passwordmanager.presentation.theme.toComposeColor
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -74,6 +75,9 @@ fun PasswordEditModal(
     onDismiss: () -> Unit
 ) {
     val colors = AppThemeColors.current
+    val skin = LocalAppSkin.current
+    val isAnimal = skin.effects.buttonStackShadow != null
+    val dialogShape = if (isAnimal) skin.shapes.dialog else RoundedCornerShape(20.dp)
     var name by remember { mutableStateOf(initialName) }
     var category by remember { mutableStateOf(initialCategory) }
     var platform by remember { mutableStateOf(initialPlatform) }
@@ -126,7 +130,7 @@ fun PasswordEditModal(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(20.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(dialogShape)
                 .background(colors.bgElevated)
                 .platformImePadding()
         ) {
@@ -323,6 +327,8 @@ private fun AppTextField(
     errorText: String? = null
 ) {
     val colors = AppThemeColors.current
+    val skin = LocalAppSkin.current
+    val isAnimal = skin.effects.buttonStackShadow != null
 
     Column(modifier = modifier) {
         if (label != null) {
@@ -337,22 +343,22 @@ private fun AppTextField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            placeholder = { Text(placeholder, color = colors.fg3) },
+            placeholder = { Text(placeholder, color = if (isAnimal) colors.placeholder else colors.fg3) },
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
+            shape = if (isAnimal) skin.shapes.input else RoundedCornerShape(12.dp),
             singleLine = singleLine,
             minLines = minLines,
             isError = errorText != null,
             visualTransformation = if (isPassword && !passwordVisible) PasswordMaskTransformation else VisualTransformation.None,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = colors.accent,
-                unfocusedBorderColor = colors.border,
+                focusedBorderColor = if (isAnimal) colors.focusRing else colors.accent,
+                unfocusedBorderColor = if (isAnimal) Color.Transparent else colors.border,
                 errorBorderColor = colors.danger,
-                errorContainerColor = colors.surface,
+                errorContainerColor = if (isAnimal) colors.inputBg else colors.surface,
                 errorCursorColor = colors.danger,
-                focusedContainerColor = colors.surface,
-                unfocusedContainerColor = colors.surface,
-                cursorColor = colors.accent,
+                focusedContainerColor = if (isAnimal) colors.inputBg else colors.surface,
+                unfocusedContainerColor = if (isAnimal) colors.inputBg else colors.surface,
+                cursorColor = if (isAnimal) colors.focusRing else colors.accent,
                 focusedTextColor = colors.fg,
                 unfocusedTextColor = colors.fg,
             )

@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.passwordmanager.presentation.theme.AppThemeColors
+import com.passwordmanager.presentation.theme.LocalAppSkin
 
 data class CategoryItem(
     val id: String,
@@ -34,6 +35,7 @@ fun CategoryTabs(
     modifier: Modifier = Modifier
 ) {
     val colors = AppThemeColors.current
+    val isAnimal = LocalAppSkin.current.effects.buttonStackShadow != null
 
     Row(
         modifier = modifier
@@ -43,20 +45,23 @@ fun CategoryTabs(
     ) {
         categories.forEach { cat ->
             val isSelected = cat.id == selectedId
-            val bgColor = when {
-                isSelected && cat.color != null -> cat.color.copy(alpha = 0.15f)
-                isSelected -> colors.accentSubtle
-                else -> Color.Transparent
-            }
-            val textColor = when {
-                isSelected && cat.color != null -> cat.color
-                isSelected -> colors.accent
-                else -> colors.fg3
-            }
-            val borderColor = when {
-                isSelected && cat.color != null -> cat.color
-                isSelected -> colors.accent
-                else -> Color.Transparent
+            val bgColor: Color
+            val textColor: Color
+            if (isAnimal && isSelected) {
+                // 动森：选中项实心 pill（分类色/主色底 + 白字）
+                bgColor = cat.color ?: colors.accent
+                textColor = Color.White
+            } else {
+                bgColor = when {
+                    isSelected && cat.color != null -> cat.color.copy(alpha = 0.15f)
+                    isSelected -> colors.accentSubtle
+                    else -> Color.Transparent
+                }
+                textColor = when {
+                    isSelected && cat.color != null -> cat.color
+                    isSelected -> colors.accent
+                    else -> colors.fg3
+                }
             }
 
             Box(

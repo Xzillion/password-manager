@@ -21,6 +21,7 @@ import com.passwordmanager.domain.model.BackupResult
 import com.passwordmanager.domain.model.RestoreResult
 import com.passwordmanager.domain.model.CategoryDefaults
 import com.passwordmanager.domain.model.CategoryDefinition
+import com.passwordmanager.domain.model.ThemeSkin
 import com.passwordmanager.domain.repository.PasswordRepository
 import com.passwordmanager.domain.usecase.AuthenticateUseCase
 import com.passwordmanager.domain.usecase.BackupUseCase
@@ -55,12 +56,12 @@ enum class MainTab(val label: String) {
 fun AppShell(
     authUseCase: AuthenticateUseCase,
     windowSize: WindowSize,
-    isDarkTheme: Boolean = true,
+    skin: ThemeSkin = ThemeSkin.CLASSIC_LIGHT,
     autoLockMillis: Long = 10 * 60_000L,
     categories: List<CategoryDefinition> = CategoryDefaults.definitions,
     selectedTab: MainTab = MainTab.PASSWORDS,
     onSelectedTabChange: (MainTab) -> Unit = {},
-    onThemeChange: (Boolean) -> Unit = {},
+    onSkinChange: (ThemeSkin) -> Unit = {},
     onAutoLockChange: (Long) -> Unit = {},
     onOpenCategoryManager: () -> Unit = {},
     onLogout: () -> Unit,
@@ -84,6 +85,8 @@ fun AppShell(
     }
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var showEditDeleteConfirm by remember { mutableStateOf(false) }
+    var passwordQrEntryId by remember { mutableStateOf<String?>(null) }
+    var showPasswordQrScanner by remember { mutableStateOf(false) }
     var lastActivityAt by remember { mutableStateOf(Clock.System.now().toEpochMilliseconds()) }
     val scope = rememberCoroutineScope()
 
@@ -118,6 +121,16 @@ fun AppShell(
 
     fun markActivity() {
         lastActivityAt = Clock.System.now().toEpochMilliseconds()
+    }
+
+    fun openPasswordQrScanner() {
+        markActivity()
+        showPasswordQrScanner = true
+    }
+
+    fun openPasswordQr(entryId: String) {
+        markActivity()
+        passwordQrEntryId = entryId
     }
 
     LaunchedEffect(autoLockMillis, lastActivityAt) {
@@ -313,6 +326,8 @@ fun AppShell(
                             onPasswordClick = ::openExistingPasswordEditor,
                             onCopyUsername = { username -> copyToClipboard(username, "用户名") },
                             onCopyPassword = { id -> copyPasswordToClipboard(id) },
+                            onScanPasswordQr = ::openPasswordQrScanner,
+                            onShowPasswordQr = ::openPasswordQr,
                             onDeletePassword = ::deletePassword
                         )
                         MainTab.GENERATOR -> GeneratorScreen(
@@ -322,9 +337,9 @@ fun AppShell(
                         MainTab.SETTINGS -> SettingsScreen(
                             authUseCase = authUseCase,
                             isDesktop = true,
-                            isDarkTheme = isDarkTheme,
+                            skin = skin,
                             autoLockMillis = autoLockMillis,
-                            onThemeChange = onThemeChange,
+                            onSkinChange = onSkinChange,
                             onAutoLockChange = onAutoLockChange,
                             onMessage = ::showToast,
                             onChangePin = { oldPin, newPin -> authUseCase.changePin(oldPin, newPin) },
@@ -358,6 +373,8 @@ fun AppShell(
                             onPasswordClick = ::openExistingPasswordEditor,
                             onCopyUsername = { username -> copyToClipboard(username, "用户名") },
                             onCopyPassword = { id -> copyPasswordToClipboard(id) },
+                            onScanPasswordQr = ::openPasswordQrScanner,
+                            onShowPasswordQr = ::openPasswordQr,
                             onDeletePassword = ::deletePassword
                         )
                         MainTab.GENERATOR -> GeneratorScreen(
@@ -367,9 +384,9 @@ fun AppShell(
                         MainTab.SETTINGS -> SettingsScreen(
                             authUseCase = authUseCase,
                             isDesktop = false,
-                            isDarkTheme = isDarkTheme,
+                            skin = skin,
                             autoLockMillis = autoLockMillis,
-                            onThemeChange = onThemeChange,
+                            onSkinChange = onSkinChange,
                             onAutoLockChange = onAutoLockChange,
                             onMessage = ::showToast,
                             onChangePin = { oldPin, newPin -> authUseCase.changePin(oldPin, newPin) },
@@ -392,6 +409,26 @@ fun AppShell(
                     }
                 )
             }
+        }
+
+        passwordQrEntryId?.let { entryId ->
+            ShowPasswordQrDialog(
+                loadPassword = {
+                    repository.getEntryById(entryId)?.let { decryptPasswordOrBlank(it, cryptoUseCase, keyStore) }
+                },
+                onDismiss = { passwordQrEntryId = null }
+            )
+        }
+        if (showPasswordQrScanner) {
+            ScanPasswordQrDialog(
+                onPassword = { password ->
+                    showPasswordQrScanner = false
+                    markActivity()
+                    val copied = runCatching { clipboardManager.copySensitiveText(password) }.isSuccess
+                    showToast(if (copied) "密码已复制到剪贴板" else "无法写入剪贴板，请重新扫码")
+                },
+                onDismiss = { showPasswordQrScanner = false }
+            )
         }
 
         // Password edit modal

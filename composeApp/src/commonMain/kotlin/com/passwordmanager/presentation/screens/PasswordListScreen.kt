@@ -23,6 +23,9 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,6 +67,8 @@ fun PasswordListScreen(
     onPasswordClick: (String) -> Unit,
     onCopyUsername: (String) -> Unit,
     onCopyPassword: (String) -> Unit,
+    onScanPasswordQr: () -> Unit,
+    onShowPasswordQr: (String) -> Unit,
     onDeletePassword: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -145,11 +150,19 @@ fun PasswordListScreen(
                     .padding(horizontal = horizontalPadding)
                     .padding(top = 16.dp, bottom = 4.dp)
             ) {
-                SearchBar(
-                    query = searchQuery,
-                    onQueryChange = { searchQuery = it },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = onScanPasswordQr) {
+                        Icon(Icons.Default.QrCodeScanner, contentDescription = "扫描密码二维码", tint = colors.fg2)
+                    }
+                    SearchBar(
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -195,6 +208,7 @@ fun PasswordListScreen(
                                 onClick = { onPasswordClick(pw.id) },
                                 onCopyUsername = { onCopyUsername(pw.username) },
                                 onCopyPassword = { onCopyPassword(pw.id) },
+                                onShowPasswordQr = { onShowPasswordQr(pw.id) },
                                 onToggleStar = {
                                     starredIds = if (pw.id in starredIds) {
                                         starredIds - pw.id

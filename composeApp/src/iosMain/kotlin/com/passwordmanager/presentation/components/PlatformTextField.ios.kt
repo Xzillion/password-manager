@@ -1,7 +1,5 @@
 package com.passwordmanager.presentation.components
 
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -9,8 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.unit.dp
-import com.passwordmanager.presentation.theme.AppThemeColors
+import com.passwordmanager.presentation.theme.LocalAppSkin
 
 @Composable
 actual fun PlatformTextField(
@@ -25,26 +22,32 @@ actual fun PlatformTextField(
     singleLine: Boolean,
     visualTransformation: VisualTransformation
 ) {
-    val colors = AppThemeColors.current
+    val skin = LocalAppSkin.current
+    val colors = skin.colors
+    val isAnimal = skin.effects.buttonStackShadow != null
 
     TextField(
         value = value,
         onValueChange = onValueChange,
-        label = label?.let { { Text(it) } },
-        placeholder = { Text(placeholder, color = colors.fg3) },
+        label = label?.let {
+            { Text(it, color = if (isAnimal) colors.placeholder else colors.fg3) }
+        },
+        placeholder = {
+            Text(placeholder, color = if (isAnimal) colors.placeholder else colors.fg3)
+        },
         visualTransformation = visualTransformation,
         isError = isError,
         supportingText = supportingText?.let { { Text(it, color = colors.danger) } },
         colors = TextFieldDefaults.colors(
-            focusedIndicatorColor = colors.accent,
-            unfocusedIndicatorColor = colors.border,
-            focusedContainerColor = colors.surface,
-            unfocusedContainerColor = colors.surface,
-            cursorColor = colors.accent,
+            focusedIndicatorColor = if (isAnimal) colors.focusRing else colors.accent,
+            unfocusedIndicatorColor = if (isAnimal) Color.Transparent else colors.border,
+            focusedContainerColor = if (isAnimal) colors.inputBg else colors.surface,
+            unfocusedContainerColor = if (isAnimal) colors.inputBg else colors.surface,
+            cursorColor = if (isAnimal) colors.focusRing else colors.accent,
             focusedTextColor = colors.fg,
             unfocusedTextColor = colors.fg,
-            focusedLabelColor = colors.accent,
-            unfocusedLabelColor = colors.fg3,
+            focusedLabelColor = if (isAnimal) colors.focusRing else colors.accent,
+            unfocusedLabelColor = colors.placeholder,
             errorIndicatorColor = colors.danger,
         ),
         modifier = modifier,

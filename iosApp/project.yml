@@ -25,10 +25,14 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.passwordmanager.app
         MARKETING_VERSION: "2.0.0"
         CURRENT_PROJECT_VERSION: "2"
+        ENABLE_USER_SCRIPT_SANDBOXING: "NO"
     dependencies:
       - framework: ../composeApp/build/bin/iosSimulatorArm64/debugFramework/composeApp.framework
         embed: true
     preBuildScripts:
-      - name: "Copy Framework"
+      - name: "Sync Compose Resources"
         script: |
-          cp -R "${SRCROOT}/../composeApp/build/bin/iosSimulatorArm64/debugFramework/composeApp.framework" "${BUILT_PRODUCTS_DIR}/${FRAMEWORKS_FOLDER_PATH}/"
+          set -e
+          export JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 17)}
+          cd "${SRCROOT}/.."
+          exec ./gradlew :composeApp:syncComposeResourcesForIos

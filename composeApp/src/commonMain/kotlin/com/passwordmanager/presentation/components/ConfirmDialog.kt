@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.passwordmanager.presentation.theme.AppThemeColors
+import com.passwordmanager.presentation.theme.LocalAppSkin
 
 @Composable
 fun ConfirmDialog(
@@ -33,14 +34,17 @@ fun ConfirmDialog(
     onDismiss: () -> Unit
 ) {
     val colors = AppThemeColors.current
+    val skin = LocalAppSkin.current
+    val isAnimal = skin.effects.buttonStackShadow != null
+    val dialogShape = if (isAnimal) skin.shapes.dialog else RoundedCornerShape(20.dp)
 
     AnimatedDialog(onDismissRequest = onDismiss) { dismiss, finishWith ->
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(dialogShape)
                 .background(colors.bgElevated)
-                .padding(24.dp)
+                .padding(if (isAnimal) 32.dp else 24.dp)
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally

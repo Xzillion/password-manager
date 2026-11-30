@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,7 +31,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -44,6 +41,8 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
 class MainActivity : FragmentActivity() {
+    // 权限弹窗可能暂停 Activity，保留扫码界面以接收授权结果。
+    internal var requestingQrCameraPermission = false
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,23 +66,14 @@ class MainActivity : FragmentActivity() {
         setContent {
             val view = LocalView.current
             if (!view.isInEditMode) {
-                val darkTheme = isSystemInDarkTheme()
-                SideEffect {
-                    val window = this@MainActivity.window
-                    val insetsController = WindowInsetsControllerCompat(window, view)
-                    insetsController.isAppearanceLightStatusBars = !darkTheme
-                    insetsController.isAppearanceLightNavigationBars = !darkTheme
-                }
-                
                 val lifecycleOwner = LocalLifecycleOwner.current
                 var isAppInBackground by remember { mutableStateOf(false) }
                 
                 DisposableEffect(lifecycleOwner) {
                     val observer = LifecycleEventObserver { _, event ->
                         when (event) {
-                            Lifecycle.Event.ON_PAUSE -> {
-                                isAppInBackground = true
-                            }
+                            Lifecycle.Event.ON_PAUSE -> isAppInBackground = !requestingQrCameraPermission
+                            Lifecycle.Event.ON_STOP -> isAppInBackground = true
                             Lifecycle.Event.ON_RESUME -> {
                                 isAppInBackground = false
                             }

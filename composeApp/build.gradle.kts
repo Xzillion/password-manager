@@ -65,6 +65,8 @@ kotlin {
                 implementation(libs.sqldelight.coroutines)
                 implementation(libs.napier)
                 implementation(libs.reorderable)
+                implementation(libs.qrcode)
+                implementation(libs.lifecycle.compose)
             }
         }
 
@@ -84,6 +86,7 @@ kotlin {
                 implementation(libs.androidx.biometric)
                 implementation(libs.androidx.fragment)
                 implementation(libs.androidx.activity.compose)
+                implementation(libs.zxing.android)
             }
         }
 
@@ -99,6 +102,8 @@ kotlin {
             dependencies {
                 implementation(compose.desktop.currentOs)
                 implementation(libs.sqldelight.driver.sqlite)
+                implementation(libs.zxing.core)
+                implementation(libs.opencv.desktop)
             }
         }
     }
@@ -176,6 +181,12 @@ compose.desktop {
             
             macOS {
                 bundleID = "com.passwordmanager.desktop"
+                infoPlist {
+                    extraKeysRawXml = """
+                        <key>NSCameraUsageDescription</key>
+                        <string>用于扫描另一台设备上的密码二维码。</string>
+                    """.trimIndent()
+                }
             }
             
             linux {

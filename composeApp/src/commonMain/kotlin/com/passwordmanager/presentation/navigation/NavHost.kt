@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.passwordmanager.domain.model.CategoryDefaults
 import com.passwordmanager.domain.model.CategoryDefinition
+import com.passwordmanager.domain.model.ThemeSkin
 import com.passwordmanager.domain.repository.PasswordRepository
 import com.passwordmanager.domain.usecase.AuthenticateUseCase
 import com.passwordmanager.platform.BackHandler
@@ -60,9 +61,9 @@ private const val EXIT_CONFIRM_WINDOW_MS = 1_500L
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun NavHost(
-    isDarkTheme: Boolean = true,
+    skin: ThemeSkin = ThemeSkin.CLASSIC_LIGHT,
     autoLockMillis: Long = 10 * 60_000L,
-    onThemeChange: (Boolean) -> Unit = {},
+    onSkinChange: (ThemeSkin) -> Unit = {},
     onAutoLockChange: (Long) -> Unit = {}
 ) {
     val colors = AppThemeColors.current
@@ -226,12 +227,12 @@ fun NavHost(
                     AuthenticatedRoute.MAIN -> AppShell(
                         authUseCase = authUseCase,
                         windowSize = windowSize,
-                        isDarkTheme = isDarkTheme,
+                        skin = skin,
                         autoLockMillis = autoLockMillis,
                         categories = categories,
                         selectedTab = mainTab,
                         onSelectedTabChange = { mainTab = it },
-                        onThemeChange = onThemeChange,
+                        onSkinChange = onSkinChange,
                         onAutoLockChange = onAutoLockChange,
                         onOpenCategoryManager = { authenticatedRoute = AuthenticatedRoute.CATEGORY_MANAGER },
                         onLogout = { isAuthenticated = false },

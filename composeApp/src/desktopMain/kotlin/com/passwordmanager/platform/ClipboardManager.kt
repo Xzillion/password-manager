@@ -4,6 +4,8 @@ import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 
 actual class ClipboardManager {
+    actual fun copySensitiveText(text: String) = copyText(text)
+
     private val clipboard = Toolkit.getDefaultToolkit().systemClipboard
 
     actual fun copyText(text: String) {

@@ -405,6 +405,48 @@ val appModule = module {
 ./gradlew :composeApp:packageDeb      # Linux
 ```
 
+## 皮肤体系
+
+应用采用统一的皮肤架构，明暗不再是独立开关，而是皮肤模式的一种（经用户确认的设计决策）。
+
+### 架构
+
+```
+ThemeSkin (domain 枚举: CLASSIC_LIGHT / CLASSIC_DARK / ANIMAL_ISLAND)
+    │  appSkin 注册表（唯一映射）
+    ▼
+AppSkin = colors(AppColorScheme 34 字段) + shapes(AppShapeSystem)
+        + effects(3D 堆叠阴影) + motion(时长+缓动) + fontFamily
+    │  AppTheme(skin) → CompositionLocalProvider(LocalAppSkin)
+    ▼
+MaterialTheme(colorScheme/typography/shapes 联动) + AppThemeColors.current 兼容入口
+```
+
+### 核心文件
+
+- `domain/model/ThemeSkin.kt`：皮肤枚举（稳定，无平台依赖）
+- `presentation/theme/AppSkin.kt`：皮肤抽象 + `LocalAppSkin` + 注册表 + `AppThemeColors` 兼容转发
+- `presentation/theme/skins/ClassicSkin.kt` / `AnimalIslandSkin.kt`：皮肤定义（动森含 `AnimalBlobShape` SVG 有机形弹窗与完整 token）
+- `presentation/theme/AnimalDecor.kt`：`animalStackShadow`（游戏按键 3D 阴影 modifier）、`animalPolkaDots`（波点墙纸）、`drawAnimalStripes`（斜条纹）
+- `platform/PlatformChrome.kt`：expect/actual，Android 状态栏图标色随皮肤明暗
+
+### 持久化与迁移
+
+- KV 键 `theme.skin`（值 = 枚举名），复用 `PasswordRepository` config 通道，不涉及 schema 变更
+- 旧键 `theme.dark` 启动时一次性迁移为对应的经典皮肤；两者皆无时按系统明暗初始化；非法值回退 `CLASSIC_LIGHT`
+
+### 字体
+
+动森皮肤打包 Nunito（400/600/700/900，Google Fonts OFL，约 500KB）于 `composeResources/font/`；中文字形依赖 Skia per-glyph 回退系统字体。注意：Compose 资源字体访问器是 internal 扩展属性，需逐个 `import password_manager.composeapp.generated.resources.nunito_*`；`Font()` 是 @Composable，须在 Composable 上下文构造（见 `animalIslandFontFamily()`）。
+
+### 扩展新皮肤
+
+新增一个 Skin 定义文件（颜色/形状/效果/动效/字体）+ `ThemeSkin` 枚举值 + `appSkin` 注册表分支即可，全部组件经 token 自动生效，零组件改动。
+
+### 版权声明
+
+动森皮肤设计语言参考自 [Animal Island UI](https://github.com/guokaigdg/animal-island-ui)（CC BY-NC 4.0）。本项目仅参考其公开设计规范文档的 token 数值与视觉规则，未复制其代码、组件实现或美术资源；个人非商业使用。完整参考规范沉淀于 `.agents/knowledge/animal-island-design-tokens.md`。
+
 ## 注意事项
 
 1. **iOS 实现**: `CryptoUseCase` 的 iOS 实现需要完善，使用 CommonCrypto 库实现 PBKDF2 和 AES-GCM

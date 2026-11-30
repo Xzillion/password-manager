@@ -58,6 +58,7 @@ expect fun requestAppExit(): Boolean
 
 // 剪贴板操作
 expect class ClipboardManager {
+    fun copySensitiveText(text: String)
     fun copyText(text: String)
     fun getText(): String?
 }
