@@ -36,3 +36,37 @@ jobs:
           path: composeApp/build/outputs/test-apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: android-apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: android-release-${{ github.ref }}
+    permissions:
+      contents: write
+    steps:
+      - name: Download built APK
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: PasswordManager-android-debug-${{ github.run_number }}-${{ github.run_attempt }}
+          path: dist
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          asset=PasswordManager-android-debug.apk
+          mv dist/*.apk "dist/$asset"
+          if assets=$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name'); then
+            if ! grep -Fxq "$asset" <<< "$assets"; then
+              gh release upload "$RELEASE_TAG" "dist/$asset"
+            fi
+          else
+            gh release create "$RELEASE_TAG" "dist/$asset" --verify-tag \
+              --title "PasswordManager $RELEASE_TAG" --notes-from-tag
+          fi
