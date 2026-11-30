@@ -11,6 +11,8 @@ jobs:
   android-apk:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      apk-artifact-id: ${{ steps.upload-apk.outputs.artifact-id }}
     env:
       TZ: Asia/Shanghai
     steps:
@@ -30,6 +32,7 @@ jobs:
         run: ./gradlew :composeApp:packageDebugTestApk --no-daemon
 
       - name: Upload APK
+        id: upload-apk
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: PasswordManager-android-debug-${{ github.run_number }}-${{ github.run_attempt }}
@@ -50,7 +53,7 @@ jobs:
       - name: Download built APK
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
         with:
-          name: PasswordManager-android-debug-${{ github.run_number }}-${{ github.run_attempt }}
+          artifact-ids: ${{ needs.android-apk.outputs.apk-artifact-id }}
           path: dist
 
       - name: Publish GitHub Release
